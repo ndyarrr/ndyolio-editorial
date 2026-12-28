@@ -1,0 +1,1017 @@
+---
+import { siteConfig } from '../data/site.config.js';
+const { profile } = siteConfig;
+---
+
+<section class="hero" id="home" aria-labelledby="hero-title">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <h1 id="hero-title" class="hero-name" data-parallax-speed="-75">
+        <span>{profile.firstName}</span>
+        <span>{profile.middleName}</span>
+        <span>{profile.lastName}</span>
+      </h1>
+
+      <div class="hero-panel">
+        <p>{profile.heroTagline}</p>
+      </div>
+    </div>
+
+    <div class="hero-center" id="hero-portrait-stage" data-parallax-speed="-38">
+      {profile.portraitSrc ? (
+        <img
+          src={profile.portraitSrc}
+          alt={profile.portraitAlt}
+          width="591"
+          height="787"
+          fetchpriority="high"
+          decoding="async"
+          class="hero-portrait"
+          id="hero-portrait-el"
+        />
+      ) : (
+        <svg
+          class="hero-portrait hero-portrait-svg"
+          id="hero-portrait-el"
+          viewBox="0 0 420 560"
+          width="420"
+          height="560"
+          role="img"
+          aria-label="Unknown person silhouette placeholder"
+        >
+          <g fill="currentColor">
+            <circle cx="210" cy="186" r="98" opacity="0.9"></circle>
+            <path d="M44 560c0-108 74-184 166-184s166 76 166 184Z" opacity="0.9"></path>
+          </g>
+          <text
+            x="210"
+            y="224"
+            text-anchor="middle"
+            font-family="var(--font)"
+            font-size="112"
+            font-weight="600"
+            fill="var(--bg)"
+          >?</text>
+        </svg>
+      )}
+      <canvas
+        class="portrait-paint-canvas"
+        id="hero-paint-canvas"
+        aria-hidden="true"
+      ></canvas>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-welcome-group">
+        <p class="hero-welcome">{profile.welcomeTitle}</p>
+        <p class="hero-subtitle">{profile.welcomeSubtitle}</p>
+      </div>
+      {profile.cvPdfUrl ? (
+        <a href={profile.cvPdfUrl} class="hero-cta" download>
+          Download CV
+        </a>
+      ) : (
+        <button type="button" class="hero-cta" id="open-cv-btn">
+          Download CV
+        </button>
+      )}
+    </div>
+  </div>
+
+  <div class="hero-fade" aria-hidden="true"></div>
+
+  <dialog class="cv-dialog" id="cv-dialog" aria-labelledby="cv-dialog-title">
+    <div class="cv-dialog-inner">
+      <div class="cv-dialog-head">
+        <div>
+          <h2 id="cv-dialog-title" class="cv-title">Fandy Ahmad Riyanto</h2>
+          <p class="cv-meta">Student Developer · Ngunut, Tulungagung, Indonesia</p>
+        </div>
+        <button type="button" class="cv-close" id="close-cv-btn" aria-label="Close CV preview">
+          Close
+        </button>
+      </div>
+
+      <div class="cv-body">
+        <div class="cv-block">
+          <h3>Profile</h3>
+          <p>
+            Student developer passionate about technology and software development. Focused on turning
+            ideas into practical web and mobile applications while learning modern tools.
+          </p>
+        </div>
+
+        <div class="cv-block">
+          <h3>Core Focus</h3>
+          <ul>
+            <li>Software Development &amp; Web Technologies</li>
+            <li>Frontend &amp; Responsive Interfaces (HTML, CSS, TypeScript, React, Astro)</li>
+            <li>Mobile Development (Flutter)</li>
+          </ul>
+        </div>
+
+        <div class="cv-block">
+          <h3>Document Status</h3>
+          <p class="cv-note">
+            [CV PDF Placeholder] Replace this summary with your final PDF file at
+            <code>public/cv-fandy.pdf</code> when ready. You can print or save this overview as PDF now.
+          </p>
+        </div>
+      </div>
+
+      <div class="cv-actions">
+        <button type="button" class="cv-print-btn" id="print-cv-btn">
+          Print / Save as PDF
+        </button>
+        <button type="button" class="cv-secondary-btn" id="dismiss-cv-btn">
+          Back to Portfolio
+        </button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: calc(100svh - 76px);
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    justify-content: stretch;
+    background: var(--bg);
+    overflow: hidden;
+    padding-top: 0;
+  }
+
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(0.75rem, 1.6vw, 2rem);
+    width: 100%;
+    height: 100%;
+    padding-inline: var(--space-4);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .hero-left {
+    position: relative;
+    z-index: 3;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: right;
+    gap: clamp(1.25rem, 2.2vw, 2rem);
+    padding-bottom: 0;
+    animation: heroEnter 820ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-name {
+    margin: 0;
+    font-size: var(--fs-display);
+    font-weight: 500;
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .hero-panel {
+    position: relative;
+    background: var(--panel);
+    color: var(--on-panel);
+    padding: clamp(1.1rem, 1.8vw, 1.6rem) clamp(1.2rem, 2vw, 1.9rem);
+    max-width: min(100%, 440px);
+    width: 112%;
+    text-align: left;
+    box-shadow: none;
+  }
+
+  .hero-panel p {
+    margin: 0;
+    font-size: clamp(0.98rem, 1.22vw, 1.28rem);
+    line-height: 1.48;
+    font-weight: 400;
+  }
+
+  .hero-center {
+    position: relative;
+    z-index: 2;
+    align-self: stretch;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 100%;
+    min-height: 0;
+    padding-top: clamp(0.5rem, 1.5vh, 1.5rem);
+    overflow: visible;
+    animation: heroEnter 960ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  }
+
+  /* Canvas Cursor Mask Reveal Layer */
+  .portrait-paint-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+  }
+
+  .hero-portrait {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: grayscale(1) contrast(1.06);
+    user-select: none;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-paint-canvas {
+      display: none;
+    }
+  }
+
+  .hero-portrait-svg {
+    color: var(--panel);
+    filter: none;
+  }
+
+  .hero-right {
+    position: relative;
+    z-index: 3;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(1rem, 1.8vw, 1.75rem);
+    padding-bottom: 0;
+    animation: heroEnter 820ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+  }
+
+  @keyframes heroEnter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-left,
+    .hero-center,
+    .hero-right {
+      animation: none;
+    }
+  }
+
+  .hero-welcome-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .hero-welcome {
+    margin: 0;
+    font-size: clamp(2.1rem, 3.8vw, 4.4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .hero-subtitle {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.35vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text-muted);
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    min-height: 52px;
+    padding: clamp(0.9rem, 1.2vw, 1.2rem) clamp(1.75rem, 2.6vw, 2.75rem);
+    border: 0;
+    border-radius: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: inherit;
+    font-size: clamp(1rem, 1.25vw, 1.35rem);
+    font-weight: 500;
+    transition: background-color var(--t-fast) ease, transform var(--t-fast) ease;
+  }
+
+  .hero-cta:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+  }
+
+  .hero-cta:active {
+    transform: translateY(0);
+  }
+
+  .hero-fade {
+    display: none;
+  }
+
+  /* CV Dialog */
+  .cv-dialog {
+    width: min(92vw, 640px);
+    padding: 0;
+    border: 2px solid var(--text);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 10px 10px 0 var(--shadow);
+  }
+
+  .cv-dialog::backdrop {
+    background: rgba(22, 22, 21, 0.7);
+  }
+
+  .cv-dialog-inner {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .cv-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 4px solid var(--text);
+    padding-bottom: 1rem;
+  }
+
+  .cv-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 500;
+  }
+
+  .cv-meta {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .cv-close {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 2px solid var(--text);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .cv-close:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .cv-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .cv-block h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+
+  .cv-block p,
+  .cv-block ul {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  .cv-block ul {
+    padding-left: 1.25rem;
+  }
+
+  .cv-note {
+    padding: 0.85rem 1rem;
+    background: var(--surface-subtle);
+    border-left: 4px solid var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  .cv-print-btn,
+  .cv-secondary-btn {
+    min-height: 46px;
+    padding: 0 1.4rem;
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 500;
+  }
+
+  .cv-print-btn {
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .cv-print-btn:hover {
+    background: var(--accent-hover);
+  }
+
+  .cv-secondary-btn {
+    border: 2px solid var(--text);
+    background: transparent;
+    color: var(--text);
+  }
+
+  .cv-secondary-btn:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  @media (max-width: 1120px) {
+    .hero-panel {
+      width: 100%;
+    }
+  }
+
+  /* Tablet editorial 2-column layout (600px–899px) */
+  @media (max-width: 899px) {
+    .hero {
+      height: auto;
+      min-height: auto;
+      padding-top: 1.5rem;
+      padding-bottom: 0;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        'left center'
+        'right center';
+      align-items: end;
+      gap: 1.25rem 1.5rem;
+      padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+      padding-bottom: 0;
+    }
+
+    .hero-left {
+      grid-area: left;
+      align-self: end;
+      align-items: flex-start;
+      text-align: left;
+      padding-bottom: 0;
+      gap: 1rem;
+    }
+
+    .hero-name {
+      align-items: flex-start;
+      text-align: left;
+      font-size: clamp(2.85rem, 8.2vw, 4.1rem);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-panel {
+      width: 100%;
+      max-width: 380px;
+      text-align: left;
+      padding: 1rem 1.15rem;
+    }
+
+    .hero-panel p {
+      font-size: 0.96rem;
+      line-height: 1.48;
+    }
+
+    .hero-center {
+      grid-area: center;
+      align-self: end;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+    }
+
+    .hero-portrait {
+      width: 100%;
+      max-width: 360px;
+      height: auto;
+      max-height: 480px;
+      transform: none;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+    }
+
+    .hero-right {
+      grid-area: right;
+      align-self: start;
+      padding-bottom: 2.25rem;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .hero-welcome-group {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 0.5rem;
+    }
+
+    .hero-welcome {
+      font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+    }
+
+    .hero-cta {
+      width: auto;
+      min-width: 196px;
+      min-height: 50px;
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+    }
+  }
+
+  /* Phone editorial poster layout (<= 599px) */
+  @media (max-width: 599px) {
+    .hero {
+      padding-top: 1.5rem;
+      padding-bottom: 2.25rem;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto auto auto;
+      grid-template-areas:
+        'welcome'
+        'name'
+        'portrait'
+        'panel'
+        'cta';
+      align-items: stretch;
+      justify-items: center;
+      gap: 0;
+      padding-inline: 1.5rem;
+    }
+
+    .hero-left,
+    .hero-right {
+      display: contents;
+      animation: none;
+    }
+
+    .hero-welcome-group {
+      grid-area: welcome;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0.15rem 0.4rem;
+      margin-bottom: 0.45rem;
+      text-align: center;
+      animation: heroEnter 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .hero-welcome {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .hero-name {
+      grid-area: name;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      column-gap: 0.32em;
+      row-gap: 0.02em;
+      text-align: center;
+      max-width: 100%;
+      font-size: clamp(2rem, 9.2vw, 2.8rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.15rem;
+      animation: heroEnter 740ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+    }
+
+    .hero-center {
+      grid-area: portrait;
+      width: 100%;
+      justify-content: center;
+      align-items: flex-end;
+      min-height: 0;
+      margin-top: 0;
+      margin-bottom: 1.15rem;
+      overflow: visible;
+      z-index: 1;
+      animation: heroEnter 820ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+    }
+
+    .hero-portrait {
+      width: min(72vw, 250px);
+      max-width: 250px;
+      height: auto;
+      max-height: none;
+      aspect-ratio: 3 / 4;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+    }
+
+    .hero-panel {
+      grid-area: panel;
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 420px;
+      padding: 0.95rem 1.15rem;
+      text-align: center;
+      margin-bottom: 0.9rem;
+      animation: heroEnter 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+    }
+
+    .hero-panel p {
+      font-size: 0.93rem;
+      line-height: 1.48;
+    }
+
+    .hero-cta {
+      grid-area: cta;
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 420px;
+      min-height: 50px;
+      padding: 0.85rem 1.5rem;
+      font-size: 1rem;
+      animation: heroEnter 700ms cubic-bezier(0.16, 1, 0.3, 1) 190ms both;
+    }
+  }
+
+  @media (max-width: 599px) and (prefers-reduced-motion: reduce) {
+    .hero-name,
+    .hero-welcome-group,
+    .hero-center,
+    .hero-panel,
+    .hero-cta {
+      animation: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const openBtn = document.getElementById('open-cv-btn');
+    const dialog = document.getElementById('cv-dialog');
+    const closeBtn = document.getElementById('close-cv-btn');
+    const dismissBtn = document.getElementById('dismiss-cv-btn');
+    const printBtn = document.getElementById('print-cv-btn');
+
+    if (!openBtn || !dialog) return;
+
+    openBtn.addEventListener('click', () => {
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    });
+
+    const closeDialog = () => {
+      if (typeof dialog.close === 'function') {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+      openBtn.focus();
+    };
+
+    closeBtn?.addEventListener('click', closeDialog);
+    dismissBtn?.addEventListener('click', closeDialog);
+    printBtn?.addEventListener('click', () => window.print());
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closeDialog();
+    });
+  })();
+
+  (() => {
+    const stage = document.getElementById('hero-portrait-stage');
+    const portrait = document.getElementById('hero-portrait-el');
+    const canvas = document.getElementById('hero-paint-canvas');
+    if (!stage || !portrait || !canvas) return;
+
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mqReduced.matches) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const isImg = portrait.tagName === 'IMG';
+    const TRAIL_DURATION = 600; // ms
+    const LERP = 0.2;
+    const ACCENT = '#b74735';
+
+    // Offscreen mask canvas for SVG fallback silhouette
+    let svgMaskCanvas = null;
+    const buildSvgMask = () => {
+      if (isImg) return;
+      const off = document.createElement('canvas');
+      off.width = 420;
+      off.height = 560;
+      const octx = off.getContext('2d');
+      if (!octx) return;
+      octx.fillStyle = '#000';
+      octx.beginPath();
+      octx.arc(210, 186, 98, 0, Math.PI * 2);
+      octx.fill();
+      octx.beginPath();
+      octx.moveTo(44, 560);
+      octx.bezierCurveTo(44, 452, 118, 376, 210, 376);
+      octx.bezierCurveTo(302, 376, 376, 452, 376, 560);
+      octx.closePath();
+      octx.fill();
+      svgMaskCanvas = off;
+    };
+    buildSvgMask();
+
+    let pointerInside = false;
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let lastSpawnX = -999;
+    let lastSpawnY = -999;
+    let rafId = 0;
+    let seedCounter = 1;
+    const trail = [];
+
+    const resizeCanvas = () => {
+      const sRect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(sRect.width));
+      const h = Math.max(1, Math.round(sRect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return sRect;
+    };
+
+    const getMaskDrawRect = (stageRect) => {
+      const pRect = portrait.getBoundingClientRect();
+      const natW = isImg ? portrait.naturalWidth : 420;
+      const natH = isImg ? portrait.naturalHeight : 560;
+      if (!natW || !natH || !pRect.width || !pRect.height) return null;
+
+      // Exact mapping for object-fit: contain & object-position: bottom center
+      const scale = Math.min(pRect.width / natW, pRect.height / natH);
+      const drawW = natW * scale;
+      const drawH = natH * scale;
+      const x = pRect.left - stageRect.left + (pRect.width - drawW) / 2;
+      const y = pRect.top - stageRect.top + (pRect.height - drawH);
+      return { x, y, w: drawW, h: drawH };
+    };
+
+    // Rough organic morphing brush blotch (not a clean circle)
+    const drawRoughBlotch = (x, y, baseR, seed, timeSec, alpha) => {
+      const points = 24;
+      const phase = timeSec * 2.2 + seed * 1.7;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = ACCENT;
+      ctx.beginPath();
+
+      for (let i = 0; i <= points; i++) {
+        const angle = (i / points) * Math.PI * 2;
+        const wobble =
+          1 +
+          0.22 * Math.sin(angle * 3 + phase) +
+          0.14 * Math.cos(angle * 5 - phase * 1.3 + seed) +
+          0.09 * Math.sin(angle * 7 + seed * 2.1 + timeSec * 1.1);
+        const r = baseR * wobble;
+        const px = x + Math.cos(angle) * r;
+        const py = y + Math.sin(angle) * r * 0.92;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+
+      ctx.closePath();
+      ctx.fill();
+
+      // Tiny dry-brush splatter specks around edge
+      for (let k = 0; k < 2; k++) {
+        const sa = seed * 3.1 + k * 2.5 + timeSec * 0.6;
+        const sd = baseR * (1.1 + 0.25 * Math.sin(seed + k * 4));
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(sa) * sd, y + Math.sin(sa) * sd, 2.2 + (k % 2) * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    const startLoop = () => {
+      if (!rafId) rafId = requestAnimationFrame(render);
+    };
+
+    const render = (now) => {
+      rafId = 0;
+      if (mqReduced.matches) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      const stageRect = resizeCanvas();
+      ctx.clearRect(0, 0, stageRect.width, stageRect.height);
+
+      // Smoothly lag cursor position
+      curX += (targetX - curX) * LERP;
+      curY += (targetY - curY) * LERP;
+
+      if (pointerInside) {
+        const dist = Math.hypot(curX - lastSpawnX, curY - lastSpawnY);
+        if (dist > 6) {
+          trail.push({
+            x: curX,
+            y: curY,
+            born: now,
+            radius: Math.min(72, Math.max(46, Math.min(stageRect.width, stageRect.height) * 0.13)),
+            seed: seedCounter++,
+          });
+          lastSpawnX = curX;
+          lastSpawnY = curY;
+        }
+      }
+
+      // Prune expired trail points (> 600ms)
+      while (trail.length > 0 && now - trail[0].born >= TRAIL_DURATION) {
+        trail.shift();
+      }
+
+      const timeSec = now * 0.001;
+      let hasPaint = false;
+
+      if (trail.length > 0) {
+        hasPaint = true;
+        ctx.globalCompositeOperation = 'source-over';
+        for (let i = 0; i < trail.length; i++) {
+          const p = trail[i];
+          const life = Math.max(0, 1 - (now - p.born) / TRAIL_DURATION);
+          // Ease out fade for natural brush tail
+          const alpha = life * life * 0.92;
+          const r = p.radius * (0.72 + 0.28 * life);
+          drawRoughBlotch(p.x, p.y, r, p.seed, timeSec, alpha);
+        }
+      }
+
+      // Active morphing head blotch under lagging cursor
+      if (pointerInside) {
+        hasPaint = true;
+        const headR = Math.min(82, Math.max(54, Math.min(stageRect.width, stageRect.height) * 0.145));
+        drawRoughBlotch(curX, curY, headR, 99, timeSec, 0.92);
+      }
+
+      // Clip paint strictly to solid pixels of the portrait via destination-in
+      if (hasPaint) {
+        const maskRect = getMaskDrawRect(stageRect);
+        const maskSource = isImg ? (portrait.complete && portrait.naturalWidth > 0 ? portrait : null) : svgMaskCanvas;
+        if (maskRect && maskSource) {
+          ctx.globalCompositeOperation = 'destination-in';
+          ctx.drawImage(maskSource, maskRect.x, maskRect.y, maskRect.w, maskRect.h);
+          ctx.globalCompositeOperation = 'source-over';
+        } else {
+          ctx.clearRect(0, 0, stageRect.width, stageRect.height);
+        }
+      }
+
+      if (pointerInside || trail.length > 0) {
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
+    const setPointerFromEvent = (clientX, clientY, snap = false) => {
+      const rect = stage.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const inBounds = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+
+      if (inBounds) {
+        if (!pointerInside || snap) {
+          curX = x;
+          curY = y;
+          lastSpawnX = x - 10;
+          lastSpawnY = y - 10;
+        }
+        pointerInside = true;
+        targetX = x;
+        targetY = y;
+        startLoop();
+      } else {
+        pointerInside = false;
+      }
+    };
+
+    // Mouse / pen tracking
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        setPointerFromEvent(e.clientX, e.clientY);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointerleave',
+      () => {
+        pointerInside = false;
+      },
+      { passive: true }
+    );
+
+    // Touch support: follow finger drag smoothly on mobile
+    stage.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType !== 'touch') return;
+        setPointerFromEvent(e.clientX, e.clientY, true);
+      },
+      { passive: true }
+    );
+
+    stage.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'touch') return;
+        setPointerFromEvent(e.clientX, e.clientY);
+      },
+      { passive: true }
+    );
+
+    const endTouch = () => {
+      pointerInside = false;
+    };
+    stage.addEventListener('pointerup', endTouch, { passive: true });
+    stage.addEventListener('pointercancel', endTouch, { passive: true });
+
+    window.addEventListener('resize', () => startLoop(), { passive: true });
+    window.addEventListener('scroll', () => {
+      if (pointerInside || trail.length > 0) startLoop();
+    }, { passive: true });
+  })();
+</script>

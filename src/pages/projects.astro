@@ -1,0 +1,729 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import { siteConfig } from '../data/site.config.js';
+
+const { projects } = siteConfig;
+const hasProjects = projects.length > 0;
+const categories = hasProjects
+  ? Array.from(
+      new Set(
+        projects
+          .map((p) => p.category || (Array.isArray(p.stack) && p.stack[0]) || '')
+          .filter(Boolean)
+      )
+    )
+  : [];
+
+const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<Layout title={`Project Archive · ${siteConfig.brand.name}`}>
+  <Header />
+  <main id="main-content" class="archive-page">
+    <div class="archive-header">
+      <div class="archive-header-left">
+        <a href="/#project" class="archive-back">← Back</a>
+        <h1 class="title-mega archive-title">ARCHIVE</h1>
+      </div>
+      {hasProjects && (
+        <p class="archive-count" id="archive-count">{projects.length} project{projects.length === 1 ? '' : 's'}</p>
+      )}
+    </div>
+
+    <div class="archive-rule" aria-hidden="true"></div>
+
+    {!hasProjects ? (
+      <div class="archive-empty">
+        <div class="archive-empty-card" data-tilt-card>
+          <span class="tilt-glare" aria-hidden="true"></span>
+          <p class="archive-empty-title">No projects yet</p>
+        </div>
+      </div>
+    ) : (
+      <>
+        <div class="archive-toolbar">
+          <div class="archive-filters" role="group" aria-label="Filter projects by category">
+            <button
+              type="button"
+              class="filter-btn is-active"
+              data-filter="all"
+              aria-pressed="true"
+            >
+              All
+            </button>
+            {categories.map((cat) => (
+              <button
+                type="button"
+                class="filter-btn"
+                data-filter={cat.toLowerCase()}
+                aria-pressed="false"
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div class="archive-search-wrap">
+            <label for="archive-search" class="sr-only">Search projects</label>
+            <input
+              type="search"
+              id="archive-search"
+              class="archive-search"
+              placeholder="Search projects..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="archive-grid" id="archive-grid">
+          {projects.map((proj, idx) => {
+            const cat = proj.category || (Array.isArray(proj.stack) && proj.stack[0]) || '';
+            const searchable = [proj.title, proj.description, cat, proj.date, ...(proj.stack || [])]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+            return (
+              <article
+                class={`archive-card ${idx === 0 ? 'span-wide' : idx === 1 ? 'span-mid' : ''}`}
+                data-archive-card
+                data-index={idx}
+                data-category={cat.toLowerCase()}
+                data-search={searchable}
+                hidden={idx >= 5}
+              >
+                <button
+                  type="button"
+                  class="archive-card-media"
+                  data-tilt-card
+                  data-open-archive={idx}
+                  aria-label={`View details for ${proj.title}`}
+                >
+                  <span class="tilt-glare" aria-hidden="true"></span>
+                  {proj.coverImage ? (
+                    <img
+                      src={proj.coverImage}
+                      alt={proj.title}
+                      class="archive-cover"
+                      loading="lazy"
+                      width="800"
+                      height="500"
+                    />
+                  ) : (
+                    <span class="archive-no-photo">No image yet</span>
+                  )}
+                </button>
+                <div class="archive-card-meta">
+                  <div class="archive-card-left">
+                    <span class="archive-num">{formatIndex(idx)}</span>
+                    <span class="archive-name">{proj.title}</span>
+                  </div>
+                  <span class="archive-info">
+                    {[cat, proj.date].filter(Boolean).join(' · ')}
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <p class="archive-no-match" id="archive-no-match" hidden>
+          No projects match your search.
+        </p>
+
+        {projects.length > 5 && (
+          <div class="archive-more-wrap">
+            <button type="button" class="archive-more-btn" id="archive-load-more">
+              Load more
+            </button>
+          </div>
+        )}
+
+        <dialog class="project-dialog" id="archive-dialog" aria-labelledby="archive-dialog-title">
+          <div class="project-dialog-inner">
+            <div class="project-dialog-head">
+              <div>
+                <p class="project-dialog-date" id="archive-dialog-date"></p>
+                <h2 id="archive-dialog-title" class="project-dialog-title"></h2>
+              </div>
+              <button type="button" class="project-dialog-close" id="close-archive-dialog" aria-label="Close project details">
+                Close
+              </button>
+            </div>
+            <p class="project-dialog-role" id="archive-dialog-role"></p>
+            <p class="project-dialog-body" id="archive-dialog-body"></p>
+            <div class="project-dialog-stack" id="archive-dialog-stack"></div>
+            <div class="project-dialog-links" id="archive-dialog-links"></div>
+          </div>
+        </dialog>
+      </>
+    )}
+  </main>
+</Layout>
+
+<script type="application/json" id="archive-projects-data" set:html={JSON.stringify(projects)}></script>
+
+<style>
+  .archive-page {
+    min-height: calc(100svh - 76px);
+    background: var(--bg);
+    padding: clamp(2rem, 5vw, 4rem) var(--space-4) clamp(4rem, 7vw, 6rem);
+  }
+
+  .archive-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: clamp(0.85rem, 1.5vw, 1.25rem);
+  }
+
+  .archive-header-left {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(1rem, 2.5vw, 2.25rem);
+    flex-wrap: wrap;
+  }
+
+  .archive-back {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+    font-weight: 500;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.1rem;
+  }
+
+  .archive-back:hover {
+    opacity: 0.78;
+  }
+
+  .archive-title {
+    color: var(--text);
+    line-height: 0.92;
+  }
+
+  .archive-count {
+    margin: 0;
+    font-size: clamp(1rem, 1.45vw, 1.35rem);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .archive-rule {
+    width: 100%;
+    height: 3px;
+    background: var(--text);
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  /* 3D Tilt Hover (preserved) */
+  [data-tilt-card] {
+    --tilt-rx: 0deg;
+    --tilt-ry: 0deg;
+    --tilt-scale: 1;
+    --glare-x: 50%;
+    --glare-y: 50%;
+    --glare-opacity: 0;
+    position: relative;
+    overflow: hidden;
+    transform: perspective(1200px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry)) scale3d(var(--tilt-scale), var(--tilt-scale), 1);
+    transform-style: preserve-3d;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+    will-change: transform;
+  }
+
+  .tilt-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: var(--glare-opacity);
+    background: radial-gradient(
+      circle at var(--glare-x) var(--glare-y),
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.06) 36%,
+      transparent 70%
+    );
+    transition: opacity 260ms ease;
+  }
+
+  @media (min-width: 900px) and (hover: hover) {
+    .archive-empty-card:hover,
+    .archive-card-media:hover {
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.2);
+    }
+  }
+
+  /* Empty state */
+  .archive-empty {
+    display: flex;
+    justify-content: center;
+    padding-top: 1rem;
+  }
+
+  .archive-empty-card {
+    width: min(100%, 960px);
+    aspect-ratio: 16 / 9;
+    background: var(--accent);
+    color: var(--on-accent);
+    display: grid;
+    place-items: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    text-align: center;
+  }
+
+  .archive-empty-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.8vw, 2.4rem);
+    font-weight: 500;
+    transform: translateZ(20px);
+  }
+
+  /* Toolbar */
+  .archive-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .archive-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .filter-btn {
+    min-height: 44px;
+    padding: 0 1.2rem;
+    border: 1.5px solid var(--text);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+  }
+
+  .filter-btn:hover,
+  .filter-btn.is-active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .archive-search-wrap {
+    width: min(100%, 340px);
+  }
+
+  .archive-search {
+    width: 100%;
+    padding: 0.55rem 0;
+    border: 0;
+    border-bottom: 3px solid var(--text);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    border-radius: 0;
+  }
+
+  .archive-search::placeholder {
+    color: var(--text-muted);
+  }
+
+  /* Editorial Archive Grid (2-col first row, 3-col subsequent rows) */
+  .archive-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(1.5rem, 2.6vw, 2.4rem) clamp(1.25rem, 2vw, 1.85rem);
+  }
+
+  .archive-card {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .archive-card.span-wide {
+    grid-column: span 4;
+  }
+
+  .archive-card.span-mid {
+    grid-column: span 2;
+  }
+
+  .archive-card-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 0;
+    background: var(--panel);
+    color: var(--on-panel);
+    display: grid;
+    place-items: center;
+  }
+
+  .archive-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .archive-no-photo {
+    font-size: 1rem;
+    opacity: 0.92;
+  }
+
+  .archive-card-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.55rem;
+    border-top: 2px solid var(--text);
+  }
+
+  .archive-card-left {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .archive-num {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .archive-name {
+    font-size: clamp(1rem, 1.25vw, 1.2rem);
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .archive-info {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .archive-no-match {
+    margin: 2rem 0 0;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  .archive-more-wrap {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    display: flex;
+    justify-content: center;
+  }
+
+  .archive-more-btn {
+    min-height: 50px;
+    padding: 0 2.5rem;
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color var(--t-fast) ease;
+  }
+
+  .archive-more-btn:hover {
+    background: var(--accent-hover);
+  }
+
+  /* Dialog */
+  .project-dialog {
+    width: min(92vw, 620px);
+    padding: 0;
+    border: 2px solid var(--text);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 10px 10px 0 var(--shadow);
+  }
+
+  .project-dialog::backdrop {
+    background: rgba(22, 22, 21, 0.72);
+  }
+
+  .project-dialog-inner {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 4px solid var(--text);
+    padding-bottom: 0.9rem;
+  }
+
+  .project-dialog-date {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .project-dialog-title {
+    margin: 0.15rem 0 0;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 500;
+  }
+
+  .project-dialog-close {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 2px solid var(--text);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 500;
+  }
+
+  .project-dialog-close:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .project-dialog-role {
+    margin: 0;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .project-dialog-body {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .project-dialog-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .project-dialog-stack :global(span) {
+    padding: 0.35rem 0.85rem;
+    background: var(--field);
+    color: var(--field-text);
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .project-dialog-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.35rem;
+  }
+
+  .project-dialog-links :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.2rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.92rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-tilt-card] {
+      transform: none !important;
+      transition: none !important;
+    }
+
+    .tilt-glare {
+      display: none;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .archive-page {
+      padding-inline: 1.15rem;
+    }
+
+    .archive-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .archive-title {
+      font-size: clamp(2.4rem, 11vw, 3.6rem);
+    }
+
+    .archive-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .archive-card,
+    .archive-card.span-wide,
+    .archive-card.span-mid {
+      grid-column: span 1;
+    }
+
+    .archive-search-wrap {
+      width: 100%;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    // 3D tilt hover on desktop
+    const mqDesktopHover = window.matchMedia('(min-width: 900px) and (hover: hover)');
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const tiltCards = document.querySelectorAll('.archive-page [data-tilt-card]');
+
+    const resetTilt = (card) => {
+      card.style.setProperty('--tilt-rx', '0deg');
+      card.style.setProperty('--tilt-ry', '0deg');
+      card.style.setProperty('--tilt-scale', '1');
+      card.style.setProperty('--glare-opacity', '0');
+    };
+
+    tiltCards.forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        if (!mqDesktopHover.matches || mqReduced.matches) return;
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        card.style.setProperty('--tilt-rx', `${((0.5 - py) * 10).toFixed(2)}deg`);
+        card.style.setProperty('--tilt-ry', `${((px - 0.5) * 12).toFixed(2)}deg`);
+        card.style.setProperty('--tilt-scale', '1.018');
+        card.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+        card.style.setProperty('--glare-opacity', '1');
+      });
+      card.addEventListener('pointerleave', () => resetTilt(card));
+      card.addEventListener('pointercancel', () => resetTilt(card));
+    });
+
+    const dataEl = document.getElementById('archive-projects-data');
+    if (!dataEl) return;
+    const projects = JSON.parse(dataEl.textContent || '[]');
+    if (projects.length === 0) return;
+
+    const cards = Array.from(document.querySelectorAll('[data-archive-card]'));
+    const filterBtns = Array.from(document.querySelectorAll('[data-filter]'));
+    const searchInput = document.getElementById('archive-search');
+    const countEl = document.getElementById('archive-count');
+    const noMatchEl = document.getElementById('archive-no-match');
+    const loadMoreBtn = document.getElementById('archive-load-more');
+    const dialog = document.getElementById('archive-dialog');
+    const closeBtn = document.getElementById('close-archive-dialog');
+
+    let currentFilter = 'all';
+    let currentQuery = '';
+    let visibleLimit = 5;
+
+    const applyFilter = () => {
+      let matched = 0;
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-category') || '';
+        const text = card.getAttribute('data-search') || '';
+        const matchesCat = currentFilter === 'all' || cat === currentFilter;
+        const matchesQuery = !currentQuery || text.includes(currentQuery);
+        if (matchesCat && matchesQuery) {
+          matched++;
+          card.hidden = matched > visibleLimit;
+        } else {
+          card.hidden = true;
+        }
+      });
+
+      if (countEl) countEl.textContent = `${matched} project`;
+      if (noMatchEl) noMatchEl.hidden = matched > 0;
+      if (loadMoreBtn) loadMoreBtn.hidden = matched <= visibleLimit;
+    };
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter') || 'all';
+        visibleLimit = 5;
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        applyFilter();
+      });
+    });
+
+    searchInput?.addEventListener('input', (e) => {
+      currentQuery = (e.target.value || '').trim().toLowerCase();
+      visibleLimit = 5;
+      applyFilter();
+    });
+
+    loadMoreBtn?.addEventListener('click', () => {
+      visibleLimit += 6;
+      applyFilter();
+    });
+
+    const openDialog = (idx) => {
+      const p = projects[idx];
+      if (!p || !dialog) return;
+      document.getElementById('archive-dialog-title').textContent = p.title;
+      document.getElementById('archive-dialog-date').textContent = p.date || '';
+      document.getElementById('archive-dialog-role').textContent = p.role || '';
+      document.getElementById('archive-dialog-body').textContent = p.details || p.description || '';
+      const stackEl = document.getElementById('archive-dialog-stack');
+      stackEl.innerHTML = '';
+      (p.stack || []).forEach((s) => {
+        const chip = document.createElement('span');
+        chip.textContent = s;
+        stackEl.appendChild(chip);
+      });
+      const linksEl = document.getElementById('archive-dialog-links');
+      linksEl.innerHTML = '';
+      if (p.demoUrl) {
+        const a = document.createElement('a');
+        a.href = p.demoUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'Live Demo';
+        linksEl.appendChild(a);
+      }
+      if (p.repoUrl) {
+        const a = document.createElement('a');
+        a.href = p.repoUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'Source Code';
+        linksEl.appendChild(a);
+      }
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    };
+
+    document.querySelectorAll('[data-open-archive]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openDialog(Number(btn.getAttribute('data-open-archive')));
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => dialog?.close());
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  })();
+</script>

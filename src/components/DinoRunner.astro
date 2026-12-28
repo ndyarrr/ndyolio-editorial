@@ -1,0 +1,840 @@
+---
+---
+
+<div
+  class="dino-runner"
+  id="dino-runner"
+  tabindex="0"
+  role="region"
+  aria-label="Raptor endless runner mini game. Press Space or tap to play."
+>
+  <canvas class="dino-canvas" id="dino-canvas" aria-hidden="true"></canvas>
+
+  <div class="dino-hud-wrap">
+    <div class="dino-hud" aria-live="off">
+      <span class="dino-hi" id="dino-hi" hidden>HI 00000</span>
+      <span class="dino-score" id="dino-score">00000</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  @font-face {
+    font-family: 'RainyHearts';
+    src: url('/fonts/rainyhearts.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .dino-runner {
+    position: relative;
+    /* Full-bleed breakout from .site-footer horizontal padding */
+    width: calc(100% + var(--space-4) * 2);
+    margin-inline: calc(var(--space-4) * -1);
+    height: clamp(136px, 16vw, 176px);
+    margin-bottom: 1.15rem;
+    background: transparent;
+    color: var(--text);
+    font-family: 'RainyHearts', var(--font);
+    overflow-x: clip;
+    overflow-y: visible;
+    user-select: none;
+    touch-action: manipulation;
+    outline-offset: -3px;
+    z-index: 5;
+  }
+
+  .dino-runner:focus-visible {
+    outline: 3px solid var(--accent);
+  }
+
+  @media (max-width: 899px) {
+    .dino-runner {
+      width: calc(100% + 2.3rem);
+      margin-inline: -1.15rem;
+    }
+
+    .dino-hud-wrap {
+      padding-inline: 1.15rem;
+    }
+  }
+
+  .dino-canvas {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    width: 100%;
+    height: calc(100% + 120px);
+    pointer-events: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Keep score aligned with the page container */
+  .dino-hud-wrap {
+    position: absolute;
+    top: 0.45rem;
+    left: 0;
+    right: 0;
+    padding-inline: var(--space-4);
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .dino-hud {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: clamp(0.85rem, 1.1vw, 1rem);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
+
+  .dino-hi {
+    color: var(--text-muted);
+  }
+
+  .dino-score {
+    color: var(--text);
+  }
+
+  .dino-hi[hidden] {
+    display: none;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('dino-runner');
+    const canvas = document.getElementById('dino-canvas');
+    const scoreEl = document.getElementById('dino-score');
+    const hiEl = document.getElementById('dino-hi');
+
+    if (!root || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const STORAGE_KEY = 'ndyolio-raptor-hi';
+    const FRAME_W = 48;
+    const FRAME_H = 32;
+    const RUN_FRAMES = 8;
+    const FAST_FRAMES = 4;
+    const FRAME_MS = 38;
+    const IDLE_FRAME_MS = 90;
+    const FAST_FRAME_MS = 50;
+    const ROCK_WIDTHS = [9, 18, 27, 14, 28, 41];
+    const SCALE = 2;
+    const GIRL_GAP_X = 96; // small gap in front (right) of male raptor in idle
+
+    const loadImg = (src) =>
+      new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+
+    let spritesRaw = null;
+    let spritesTinted = null;
+    let tintedTheme = '';
+    let runAlpha = null;
+    let runW = 0;
+    let rockAlpha = null;
+    let rockW = 0;
+
+    const extractAlpha = (img) => {
+      const off = document.createElement('canvas');
+      off.width = img.width;
+      off.height = img.height;
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      if (!octx) return null;
+      octx.drawImage(img, 0, 0);
+      return octx.getImageData(0, 0, img.width, img.height).data;
+    };
+
+    const tintSheet = (img, color) => {
+      const off = document.createElement('canvas');
+      off.width = img.width;
+      off.height = img.height;
+      const octx = off.getContext('2d');
+      if (!octx) return img;
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(img, 0, 0);
+      octx.globalCompositeOperation = 'source-in';
+      octx.fillStyle = color;
+      octx.fillRect(0, 0, off.width, off.height);
+      return off;
+    };
+
+    const getPalette = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const styles = getComputedStyle(document.documentElement);
+      const text = styles.getPropertyValue('--text').trim() || (isDark ? '#f2f0ea' : '#20201e');
+      const muted = styles.getPropertyValue('--text-muted').trim() || (isDark ? '#b0aea5' : '#66655e');
+      return { isDark, text, muted };
+    };
+
+    const ensureSpritesForTheme = () => {
+      if (!spritesRaw) return null;
+      const { isDark, text } = getPalette();
+      const key = isDark ? 'dark' : 'light';
+      if (spritesTinted && tintedTheme === key) return spritesTinted;
+      tintedTheme = key;
+      spritesTinted = isDark
+        ? {
+            run: tintSheet(spritesRaw.run, text),
+            dead: tintSheet(spritesRaw.dead, text),
+            rock: tintSheet(spritesRaw.rock, text),
+            girlWalk: tintSheet(spritesRaw.girlWalk, text),
+            girlFast: tintSheet(spritesRaw.girlFast, text),
+          }
+        : spritesRaw;
+      return spritesTinted;
+    };
+
+    const padScore = (n) => String(Math.floor(n)).padStart(5, '0');
+
+    let highScore = 0;
+    try {
+      highScore = Number(localStorage.getItem(STORAGE_KEY)) || 0;
+    } catch {}
+
+    const syncHiUI = () => {
+      if (!hiEl) return;
+      if (highScore > 0) {
+        hiEl.hidden = false;
+        hiEl.textContent = `HI ${padScore(highScore)}`;
+      }
+    };
+    syncHiUI();
+
+    // State machine: 'idle' | 'start' | 'playing' | 'crashed' | 'recovering' | 'returning'
+    let state = 'idle';
+    let stateTimer = 0;
+    let isVisible = false;
+    let isTabActive = !document.hidden;
+    let width = 640;
+    let height = 270;
+    let groundY = height - 24;
+
+    const raptor = {
+      x: 42,
+      y: 0,
+      vy: 0,
+      frame: 0,
+      frameTimer: 0,
+    };
+
+    const girl = {
+      x: 42 + GIRL_GAP_X,
+      frame: 0,
+      frameTimer: 0,
+      sprintSpeed: 900,
+    };
+
+    const isInputLocked = () =>
+      state === 'crashed' || state === 'recovering' || state === 'returning';
+
+    // Physics
+    const GRAVITY = 2050;
+    const JUMP_VELOCITY = 640;
+    const IDLE_SPEED = 110;
+    const BASE_SPEED = 390;
+    const MAX_SPEED = 760;
+    const SPEED_ACCEL = 10.5;
+    const ROCK_SINK_MS = 700;
+    const ALONE_MS = 2000;
+
+    let speed = BASE_SPEED;
+    let score = 0;
+    let spawnTimer = 0;
+    let obstacles = [];
+    let rockSinkElapsed = 0;
+    let rockSinking = false;
+    let dust = [];
+    let pebbles = [];
+
+    const initPebbles = () => {
+      const count = Math.max(20, Math.round(width / 46));
+      pebbles = Array.from({ length: count }, (_, i) => ({
+        x: (i / count) * width + Math.random() * 28,
+        yOffset: 6 + (i % 3) * 5,
+        w: 2 + (i % 4) * 2,
+      }));
+    };
+
+    const getContainerLeftX = () => {
+      const footer = root.closest('.site-footer');
+      if (!footer) return 24;
+      const footerRect = footer.getBoundingClientRect();
+      const rootRect = root.getBoundingClientRect();
+      const padLeft = parseFloat(getComputedStyle(footer).paddingLeft) || 24;
+      return Math.max(16, Math.round(footerRect.left + padLeft - rootRect.left));
+    };
+
+    const getGirlIdleX = () => raptor.x + GIRL_GAP_X;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const prevWidth = width;
+      width = Math.max(240, Math.round(rect.width));
+      height = Math.max(120, Math.round(rect.height));
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      groundY = height - 24;
+      raptor.x = getContainerLeftX();
+      if (state === 'idle') {
+        girl.x = getGirlIdleX();
+      }
+      if (pebbles.length === 0 || Math.abs(width - prevWidth) > 120) {
+        initPebbles();
+      }
+    };
+
+    const enterIdle = () => {
+      state = 'idle';
+      raptor.y = 0;
+      raptor.vy = 0;
+      raptor.frame = 0;
+      raptor.frameTimer = 0;
+      girl.x = getGirlIdleX();
+      girl.frame = 0;
+      girl.frameTimer = 0;
+      obstacles = [];
+      rockSinkElapsed = 0;
+      rockSinking = false;
+      dust = [];
+      // Last score stays visible until next game starts
+      draw();
+      ensureLoop();
+    };
+
+    const startGame = () => {
+      state = 'start';
+      speed = BASE_SPEED;
+      score = 0;
+      raptor.y = 0;
+      raptor.vy = 0;
+      raptor.frame = 0;
+      raptor.frameTimer = 0;
+      girl.x = getGirlIdleX();
+      girl.frame = 0;
+      girl.frameTimer = 0;
+      // Calculate speed so girl sprints off the right edge in ~0.8s
+      const exitDist = width + FRAME_W * SCALE - girl.x;
+      girl.sprintSpeed = Math.max(520, exitDist / 0.8);
+      obstacles = [];
+      rockSinkElapsed = 0;
+      rockSinking = false;
+      dust = [];
+      spawnTimer = 0.6;
+      if (scoreEl) scoreEl.textContent = '00000';
+      lastTime = performance.now();
+      ensureLoop();
+    };
+
+    const jump = () => {
+      if ((state === 'start' || state === 'playing') && raptor.y <= 0.5) {
+        raptor.vy = JUMP_VELOCITY;
+      }
+    };
+
+    const startCrash = () => {
+      state = 'crashed';
+      stateTimer = 1.0; // ~1s frozen crash pose
+      const rounded = Math.floor(score);
+      if (rounded > highScore) {
+        highScore = rounded;
+        try {
+          localStorage.setItem(STORAGE_KEY, String(highScore));
+        } catch {}
+        syncHiUI();
+      }
+      if (scoreEl) scoreEl.textContent = padScore(rounded);
+      rockSinkElapsed = 0;
+      rockSinking = false;
+      dust = [];
+      ensureLoop();
+    };
+
+    const startRecovering = () => {
+      state = 'recovering';
+      stateTimer = ALONE_MS / 1000; // 2000ms walking alone before girl catches up
+      raptor.y = 0;
+      raptor.vy = 0;
+      raptor.frame = 0;
+      raptor.frameTimer = 0;
+      rockSinkElapsed = 0;
+      rockSinking = obstacles.length > 0;
+      dust = [];
+      // Spawn small pixel dust puffs at each sinking rock's ground edge
+      for (const obs of obstacles) {
+        const cx = obs.x + obs.w / 2;
+        const count = 6;
+        for (let i = 0; i < count; i++) {
+          dust.push({
+            x: cx + (Math.random() - 0.5) * Math.max(18, obs.w * 1.1),
+            y: groundY - 2,
+            vx: (Math.random() - 0.5) * 44,
+            vy: -18 - Math.random() * 26,
+            size: Math.random() > 0.5 ? 4 : 2,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+          });
+        }
+      }
+      ensureLoop();
+    };
+
+    const startReturning = () => {
+      state = 'returning';
+      girl.x = -FRAME_W * SCALE - 24;
+      girl.frame = 0;
+      girl.frameTimer = 0;
+      obstacles = [];
+      rockSinkElapsed = 0;
+      rockSinking = false;
+      dust = [];
+      ensureLoop();
+    };
+
+    const spawnObstacle = () => {
+      const variant = Math.floor(Math.random() * ROCK_WIDTHS.length);
+      const rockPixelW = ROCK_WIDTHS[variant];
+      obstacles.push({
+        variant,
+        x: width + FRAME_W * SCALE,
+        w: rockPixelW * SCALE,
+        h: (variant >= 4 ? 24 : 20) * SCALE,
+        rockPixelW,
+      });
+      const minGap = 0.58 + (BASE_SPEED / speed) * 0.36;
+      const maxGap = minGap + 0.58;
+      spawnTimer = minGap + Math.random() * (maxGap - minGap);
+    };
+
+    const checkCollision = () => {
+      if (!runAlpha || !rockAlpha || !runW || !rockW) return false;
+
+      const rx0 = Math.round(raptor.x);
+      const ry0 = Math.round(groundY - FRAME_H * SCALE - raptor.y + 4);
+      const rFrameOffset = raptor.frame * FRAME_W;
+
+      for (const obs of obstacles) {
+        const ox0 = Math.round(obs.x - ((FRAME_W - obs.rockPixelW) * SCALE) / 2);
+        const oy0 = Math.round(groundY - FRAME_H * SCALE + 2);
+        const oFrameOffset = obs.variant * FRAME_W;
+
+        const left = Math.max(rx0, ox0);
+        const top = Math.max(ry0, oy0);
+        const right = Math.min(rx0 + FRAME_W * SCALE, ox0 + FRAME_W * SCALE);
+        const bottom = Math.min(ry0 + FRAME_H * SCALE, oy0 + FRAME_H * SCALE);
+        if (left >= right || top >= bottom) continue;
+
+        for (let sy = top; sy < bottom; sy += SCALE) {
+          const rPixY = Math.floor((sy - ry0) / SCALE);
+          const oPixY = Math.floor((sy - oy0) / SCALE);
+          if (rPixY < 0 || rPixY >= FRAME_H || oPixY < 0 || oPixY >= FRAME_H) continue;
+
+          for (let sx = left; sx < right; sx += SCALE) {
+            const rPixX = Math.floor((sx - rx0) / SCALE);
+            const oPixX = Math.floor((sx - ox0) / SCALE);
+            if (rPixX < 0 || rPixX >= FRAME_W || oPixX < 0 || oPixX >= FRAME_W) continue;
+
+            const rA = runAlpha[(rPixY * runW + rFrameOffset + rPixX) * 4 + 3];
+            const oA = rockAlpha[(oPixY * rockW + oFrameOffset + oPixX) * 4 + 3];
+            if (rA > 140 && oA > 140) {
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    };
+
+    const draw = () => {
+      const { text, muted } = getPalette();
+      const sheets = ensureSpritesForTheme();
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Pebbles
+      ctx.fillStyle = muted;
+      for (const p of pebbles) {
+        ctx.fillRect(Math.floor(p.x), groundY + p.yOffset, p.w, 2);
+      }
+
+      if (!sheets) {
+        ctx.fillStyle = text;
+        ctx.fillRect(0, groundY, width, 2);
+        return;
+      }
+      ctx.imageSmoothingEnabled = false;
+
+      const dw = FRAME_W * SCALE;
+      const dh = FRAME_H * SCALE;
+
+      // 2. Rocks — clipped strictly above groundY so sinking rocks are swallowed cleanly
+      if (obstacles.length > 0) {
+        const sinkProgress = rockSinking ? Math.min(1, rockSinkElapsed / ROCK_SINK_MS) : 0;
+        const sinkY = sinkProgress * dh;
+        const shakeX = rockSinking ? (Math.floor(rockSinkElapsed / 45) % 2 === 0 ? -1 : 1) : 0;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, width, groundY);
+        ctx.clip();
+        for (const obs of obstacles) {
+          ctx.drawImage(
+            sheets.rock,
+            obs.variant * FRAME_W,
+            0,
+            FRAME_W,
+            FRAME_H,
+            Math.round(obs.x - ((FRAME_W - obs.rockPixelW) * SCALE) / 2 + shakeX),
+            Math.round(groundY - dh + 2 + sinkY),
+            dw,
+            dh
+          );
+        }
+        ctx.restore();
+      }
+
+      // Ground line drawn ON TOP of rocks so it always stays intact
+      ctx.fillStyle = text;
+      ctx.fillRect(0, groundY, width, 2);
+
+      // Dust pixels on the ground surface during rock sink
+      if (dust.length > 0) {
+        ctx.fillStyle = muted;
+        for (const d of dust) {
+          const alpha = Math.max(0, Math.min(1, d.life / d.maxLife));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(Math.round(d.x), Math.round(d.y), d.size, d.size);
+          ctx.restore();
+        }
+      }
+
+      // 3. Male raptor (cowok)
+      const ry = Math.round(groundY - dh - raptor.y + 4);
+      if (state === 'crashed') {
+        ctx.drawImage(sheets.dead, 0, 0, FRAME_W, FRAME_H, Math.round(raptor.x), ry, dw, dh);
+      } else {
+        ctx.drawImage(
+          sheets.run,
+          raptor.frame * FRAME_W,
+          0,
+          FRAME_W,
+          FRAME_H,
+          Math.round(raptor.x),
+          ry,
+          dw,
+          dh
+        );
+      }
+
+      // 4. Female raptor (cewek) — drawn in front of male; hidden during playing, crashed, recovering
+      if (state === 'idle' || state === 'start' || state === 'returning') {
+        const gy = Math.round(groundY - dh + 4);
+        const girlSheet = state === 'idle' ? sheets.girlWalk : sheets.girlFast;
+        ctx.drawImage(
+          girlSheet,
+          girl.frame * FRAME_W,
+          0,
+          FRAME_W,
+          FRAME_H,
+          Math.round(girl.x),
+          gy,
+          dw,
+          dh
+        );
+      }
+    };
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const shouldAnimate = () => {
+      if (!isVisible || !isTabActive) return false;
+      if (
+        state === 'start' ||
+        state === 'playing' ||
+        state === 'crashed' ||
+        state === 'recovering' ||
+        state === 'returning'
+      ) {
+        return true;
+      }
+      if (state === 'idle' && !mqReduced.matches) return true;
+      return false;
+    };
+
+    const advanceMalePhysicsAndRun = (dt) => {
+      speed = Math.min(MAX_SPEED, speed + SPEED_ACCEL * dt);
+      score += dt * (speed / 32);
+      if (scoreEl) scoreEl.textContent = padScore(score);
+
+      if (raptor.y > 0 || raptor.vy > 0) {
+        raptor.vy -= GRAVITY * dt;
+        raptor.y += raptor.vy * dt;
+        if (raptor.y <= 0) {
+          raptor.y = 0;
+          raptor.vy = 0;
+        }
+      }
+
+      if (raptor.y === 0) {
+        const effectiveFrameMs = Math.max(24, FRAME_MS * (BASE_SPEED / speed));
+        raptor.frameTimer += dt * 1000;
+        while (raptor.frameTimer >= effectiveFrameMs) {
+          raptor.frameTimer -= effectiveFrameMs;
+          raptor.frame = (raptor.frame + 1) % RUN_FRAMES;
+        }
+      } else {
+        raptor.frame = 0;
+      }
+
+      for (const p of pebbles) {
+        p.x -= speed * dt;
+        if (p.x + p.w < 0) p.x = width + Math.random() * 60;
+      }
+    };
+
+    const step = (now) => {
+      rafId = 0;
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (isVisible && isTabActive) {
+        if (state === 'idle' && !mqReduced.matches) {
+          for (const p of pebbles) {
+            p.x -= IDLE_SPEED * dt;
+            if (p.x + p.w < 0) p.x = width + Math.random() * 40;
+          }
+          raptor.frameTimer += dt * 1000;
+          while (raptor.frameTimer >= IDLE_FRAME_MS) {
+            raptor.frameTimer -= IDLE_FRAME_MS;
+            raptor.frame = (raptor.frame + 1) % RUN_FRAMES;
+          }
+          girl.frameTimer += dt * 1000;
+          while (girl.frameTimer >= IDLE_FRAME_MS) {
+            girl.frameTimer -= IDLE_FRAME_MS;
+            girl.frame = (girl.frame + 1) % RUN_FRAMES;
+          }
+        } else if (state === 'start') {
+          advanceMalePhysicsAndRun(dt);
+
+          // Girl sprints fast off the right edge
+          girl.x += girl.sprintSpeed * dt;
+          girl.frameTimer += dt * 1000;
+          while (girl.frameTimer >= FAST_FRAME_MS) {
+            girl.frameTimer -= FAST_FRAME_MS;
+            girl.frame = (girl.frame + 1) % FAST_FRAMES;
+          }
+
+          if (girl.x > width + 16) {
+            state = 'playing';
+            spawnTimer = 0.35; // first rock appears right after girl exits
+          }
+        } else if (state === 'playing') {
+          advanceMalePhysicsAndRun(dt);
+
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) spawnObstacle();
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            obstacles[i].x -= speed * dt;
+            if (obstacles[i].x + obstacles[i].w < -FRAME_W * SCALE) {
+              obstacles.splice(i, 1);
+            }
+          }
+
+          if (checkCollision()) {
+            startCrash();
+          }
+        } else if (state === 'crashed') {
+          // 1. Frozen crash pose (~1s), ground & rocks stopped
+          stateTimer -= dt;
+          if (stateTimer <= 0) {
+            startRecovering();
+          }
+        } else if (state === 'recovering') {
+          // 2. Rocks sink straight down into ground (~700ms) with +-1px shake & dust; male walks alone
+          if (rockSinking) {
+            rockSinkElapsed += dt * 1000;
+            if (rockSinkElapsed >= ROCK_SINK_MS) {
+              rockSinkElapsed = ROCK_SINK_MS;
+              rockSinking = false;
+              obstacles = [];
+            }
+          }
+
+          for (let i = dust.length - 1; i >= 0; i--) {
+            const d = dust[i];
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.vy += 60 * dt;
+            if (d.y > groundY - d.size) d.y = groundY - d.size;
+            d.life -= dt;
+            if (d.life <= 0) dust.splice(i, 1);
+          }
+
+          for (const p of pebbles) {
+            p.x -= IDLE_SPEED * dt;
+            if (p.x + p.w < 0) p.x = width + Math.random() * 40;
+          }
+          raptor.frameTimer += dt * 1000;
+          while (raptor.frameTimer >= IDLE_FRAME_MS) {
+            raptor.frameTimer -= IDLE_FRAME_MS;
+            raptor.frame = (raptor.frame + 1) % RUN_FRAMES;
+          }
+
+          stateTimer -= dt;
+          if (stateTimer <= 0) {
+            startReturning();
+          }
+        } else if (state === 'returning') {
+          // 3. Female catches up from left edge, slows down approaching idle spot
+          for (const p of pebbles) {
+            p.x -= IDLE_SPEED * dt;
+            if (p.x + p.w < 0) p.x = width + Math.random() * 40;
+          }
+          raptor.frameTimer += dt * 1000;
+          while (raptor.frameTimer >= IDLE_FRAME_MS) {
+            raptor.frameTimer -= IDLE_FRAME_MS;
+            raptor.frame = (raptor.frame + 1) % RUN_FRAMES;
+          }
+
+          const targetX = getGirlIdleX();
+          const remaining = targetX - girl.x;
+          // Smooth deceleration as she nears her idle spot in front of male
+          const catchupSpeed = Math.max(120, Math.min(480, remaining * 3.1 + 95));
+          girl.x += catchupSpeed * dt;
+
+          const activeFrameMs = remaining < 65 ? IDLE_FRAME_MS : FAST_FRAME_MS;
+          girl.frameTimer += dt * 1000;
+          while (girl.frameTimer >= activeFrameMs) {
+            girl.frameTimer -= activeFrameMs;
+            girl.frame = (girl.frame + 1) % FAST_FRAMES;
+          }
+
+          if (girl.x >= targetX) {
+            enterIdle();
+          }
+        }
+      }
+
+      draw();
+
+      if (shouldAnimate()) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafId && shouldAnimate()) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    const isInteractiveFocus = (target) => {
+      if (!(target instanceof Element)) return false;
+      const tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') {
+        return true;
+      }
+      return Boolean(target.getAttribute('contenteditable') === 'true');
+    };
+
+    // Space / ArrowUp: active when footer visible; locked during crashed/recovering/returning
+    document.addEventListener('keydown', (e) => {
+      if (!isVisible) return;
+      if (e.code !== 'Space' && e.code !== 'ArrowUp') return;
+      if (isInteractiveFocus(document.activeElement)) return;
+      e.preventDefault();
+      if (isInputLocked()) return;
+      if (state === 'idle') {
+        startGame();
+      } else if (state === 'start' || state === 'playing') {
+        jump();
+      }
+    });
+
+    // Pointer input: mouse left-click only starts from idle (right-click ignored); locked during sequence
+    root.addEventListener('pointerdown', (e) => {
+      if (isInputLocked()) return;
+      if (e.pointerType === 'mouse') {
+        if (e.button !== 0) return;
+        if (state === 'idle') startGame();
+        return;
+      }
+      if (state === 'idle') startGame();
+      else if (state === 'start' || state === 'playing') jump();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0]?.isIntersecting ?? false;
+          if (isVisible) ensureLoop();
+        },
+        { threshold: 0.05 }
+      );
+      io.observe(root);
+    } else {
+      isVisible = true;
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isTabActive = !document.hidden;
+      if (isTabActive) ensureLoop();
+    });
+
+    mqReduced.addEventListener?.('change', () => {
+      draw();
+      ensureLoop();
+    });
+
+    const themeObserver = new MutationObserver(() => draw());
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    window.addEventListener('resize', () => {
+      resize();
+      draw();
+    });
+
+    Promise.all([
+      loadImg('/images/dino/raptor.png'),
+      loadImg('/images/dino/dead-raptor.png'),
+      loadImg('/images/dino/rock.png'),
+      loadImg('/images/dino/raptor-girl.png'),
+      loadImg('/images/dino/raptor-girl-fast.png'),
+    ])
+      .then(([run, dead, rock, girlWalk, girlFast]) => {
+        spritesRaw = { run, dead, rock, girlWalk, girlFast };
+        runAlpha = extractAlpha(run);
+        runW = run.width;
+        rockAlpha = extractAlpha(rock);
+        rockW = rock.width;
+        resize();
+        draw();
+        ensureLoop();
+      })
+      .catch(() => {
+        resize();
+        draw();
+      });
+  })();
+</script>

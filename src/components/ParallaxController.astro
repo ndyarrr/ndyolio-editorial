@@ -1,0 +1,110 @@
+---
+/**
+ * Smooth section-relative layered parallax controller (zero libraries).
+ * Uses lerp interpolation inside requestAnimationFrame so wheel scrolling
+ * glides fluidly, and automatically stops looping once settled (0% idle CPU).
+ */
+---
+
+<script is:inline>
+  (() => {
+    const nodes = Array.from(document.querySelectorAll('[data-parallax-speed]'));
+    if (nodes.length === 0) return;
+
+    const mqDesktop = window.matchMedia('(min-width: 900px)');
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafId = 0;
+
+    const items = nodes.map((el) => {
+      const ownSection =
+        el.closest('[data-parallax-root]') ||
+        el.closest('section') ||
+        el.parentElement ||
+        document.documentElement;
+      const trackEl =
+        ownSection.id === 'home' && ownSection.parentElement?.id === 'home-about-stack'
+          ? ownSection.parentElement
+          : ownSection;
+
+      return {
+        el,
+        trackEl,
+        isHeroSticky: ownSection.id === 'home' && trackEl.id === 'home-about-stack',
+        speed: Number(el.getAttribute('data-parallax-speed')) || 0,
+        max: Math.min(Number(el.getAttribute('data-parallax-max')) || 80, 80),
+        current: 0,
+        target: 0,
+      };
+    });
+
+    const resetAll = () => {
+      items.forEach((item) => {
+        item.current = 0;
+        item.target = 0;
+        item.el.style.removeProperty('--parallax-y');
+        item.el.style.removeProperty('translate');
+        item.el.style.willChange = '';
+      });
+    };
+
+    const computeTargets = () => {
+      const vh = window.innerHeight || 1;
+      items.forEach((item) => {
+        const rect = item.trackEl.getBoundingClientRect();
+        let centered = 0;
+
+        if (item.isHeroSticky) {
+          centered = Math.min(1, Math.max(0, -rect.top / vh));
+        } else {
+          const raw = (vh - rect.top) / (vh + rect.height);
+          const clamped = Math.min(1, Math.max(0, raw));
+          centered = (clamped - 0.5) * 2;
+        }
+
+        item.target = Math.max(-item.max, Math.min(item.max, centered * item.speed));
+      });
+    };
+
+    const tick = () => {
+      if (!mqDesktop.matches || mqReduced.matches) {
+        resetAll();
+        rafId = 0;
+        return;
+      }
+
+      computeTargets();
+      let stillMoving = false;
+      const ease = 0.12;
+
+      items.forEach((item) => {
+        const diff = item.target - item.current;
+        if (Math.abs(diff) > 0.08) {
+          item.current += diff * ease;
+          stillMoving = true;
+        } else {
+          item.current = item.target;
+        }
+
+        item.el.style.willChange = 'translate';
+        item.el.style.setProperty('--parallax-y', `${item.current.toFixed(2)}px`);
+        item.el.style.translate = `0 ${item.current.toFixed(2)}px`;
+      });
+
+      if (stillMoving) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    mqDesktop.addEventListener?.('change', schedule);
+    mqReduced.addEventListener?.('change', schedule);
+    schedule();
+  })();
+</script>

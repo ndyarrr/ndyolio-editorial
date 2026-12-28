@@ -1,0 +1,632 @@
+---
+import { siteConfig } from '../data/site.config.js';
+import DinoRunner from './DinoRunner.astro';
+const { contact, brand, profile } = siteConfig;
+const { socials, topics } = contact;
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-heading">
+  <div class="contact-inner">
+    <div class="contact-head" data-reveal>
+      <h2 id="contact-heading" class="contact-title">{contact.heading}</h2>
+      <p class="contact-subtitle">{contact.subtitle}</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-socials" data-reveal>
+        {socials.map((item) =>
+          item.url ? (
+            <a href={item.url} target="_blank" rel="noopener noreferrer" class="social-card social-link">
+              <span class="social-icon" aria-hidden="true">
+                {item.icon === 'instagram' && (
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                )}
+                {item.icon === 'github' && (
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path>
+                  </svg>
+                )}
+                {item.icon === 'linkedin' && (
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                    <rect x="2" y="9" width="4" height="12"></rect>
+                    <circle cx="4" cy="4" r="2"></circle>
+                  </svg>
+                )}
+              </span>
+              <span class="social-text">
+                <span class="social-name">{item.name}</span>
+                <span class="social-handle">{item.handle}</span>
+              </span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              class="social-card"
+              data-social-copy={item.handle}
+              data-social-name={item.name}
+            >
+              <span class="social-icon" aria-hidden="true">
+                {item.icon === 'instagram' && (
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                )}
+                {item.icon === 'github' && (
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path>
+                  </svg>
+                )}
+                {item.icon === 'linkedin' && (
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                    <rect x="2" y="9" width="4" height="12"></rect>
+                    <circle cx="4" cy="4" r="2"></circle>
+                  </svg>
+                )}
+              </span>
+              <span class="social-text">
+                <span class="social-name">{item.name}</span>
+                <span class="social-handle">{item.handle}</span>
+              </span>
+            </button>
+          )
+        )}
+
+        <p class="social-feedback" id="social-feedback" aria-live="polite"></p>
+      </div>
+
+      <form class="contact-form" id="contact-form" novalidate data-reveal data-contact-email={contact.email}>
+        <fieldset class="topic-group">
+          <legend class="form-label">Topic</legend>
+          <div class="topic-pills">
+            {topics.map((topic, idx) => (
+              <button
+                type="button"
+                class={`topic-pill ${idx === 0 ? 'is-selected' : ''}`}
+                data-topic-pill={topic}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+          <input type="hidden" name="topic" id="topic-input" value={topics[0]} />
+        </fieldset>
+
+        <div class="form-row-two">
+          <div class="field">
+            <label for="contact-name" class="form-label">Name</label>
+            <input
+              type="text"
+              id="contact-name"
+              name="name"
+              placeholder="Your Name"
+              autocomplete="name"
+              required
+            />
+            <span class="field-error" id="error-name" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="contact-email" class="form-label">Email</label>
+            <input
+              type="email"
+              id="contact-email"
+              name="email"
+              placeholder="email@example.com"
+              autocomplete="email"
+              required
+            />
+            <span class="field-error" id="error-email" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="contact-message" class="form-label">Message</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="2"
+            placeholder="Write your message here"
+            required
+          ></textarea>
+          <span class="field-error" id="error-message" aria-live="polite"></span>
+        </div>
+
+        <button type="submit" class="submit-btn">Send</button>
+
+        <div class="form-status" id="form-status" aria-live="polite" hidden></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <DinoRunner />
+  <div class="footer-inner">
+    <div class="footer-left">
+      <span class="footer-mark" aria-hidden="true">{brand.mark}</span>
+      <span>Copyright {brand.copyrightYear} {profile.fullName} · {profile.location}</span>
+    </div>
+    <a href="#home" class="footer-top">Back to top</a>
+  </div>
+</footer>
+
+<style>
+  .contact {
+    background: var(--bg);
+    padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(3rem, 6vw, 5rem);
+    padding-inline: var(--space-4);
+    scroll-margin-top: 76px;
+  }
+
+  .contact-inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .contact-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .contact-title {
+    margin: 0;
+    font-size: clamp(2.6rem, 6.4vw, 6.25rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    border-bottom: clamp(6px, 0.75vw, 12px) solid var(--text);
+    padding-bottom: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .contact-subtitle {
+    margin: 0;
+    font-size: clamp(1.1rem, 1.85vw, 1.95rem);
+    line-height: 1.38;
+    color: var(--text-muted);
+    max-width: 48ch;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(2.5rem, 5vw, 5.5rem);
+    align-items: start;
+  }
+
+  /* Left: Social Blocks */
+  .contact-socials {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 1.8vw, 1.65rem);
+  }
+
+  .social-link {
+    text-decoration: none;
+  }
+
+  .social-card {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+    width: 100%;
+    min-height: 82px;
+    padding: clamp(1.1rem, 1.8vw, 1.5rem) clamp(1.25rem, 2.2vw, 2rem);
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: inherit;
+    text-align: left;
+    transition: background-color var(--t-fast) ease, transform var(--t-fast) ease;
+  }
+
+  .social-card:hover {
+    background: var(--accent-hover);
+    transform: translateX(4px);
+  }
+
+  .social-card:active {
+    transform: translateX(1px);
+  }
+
+  .social-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .social-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .social-name {
+    font-size: clamp(1.25rem, 1.75vw, 1.65rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .social-handle {
+    font-size: 0.88rem;
+    opacity: 0.9;
+  }
+
+  .social-feedback {
+    margin: 0;
+    min-height: 1.4rem;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  /* Right: Editorial Underline Form */
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 2.4vw, 2.2rem);
+  }
+
+  .topic-group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .form-label {
+    font-size: clamp(1.1rem, 1.45vw, 1.5rem);
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .topic-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .topic-pill {
+    min-height: 44px;
+    padding: 0.6rem 1.45rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--field);
+    color: var(--field-text);
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 500;
+    transition: background-color var(--t-fast) ease, color var(--t-fast) ease, border-color var(--t-fast) ease;
+  }
+
+  .topic-pill:hover {
+    border-color: var(--text);
+  }
+
+  .topic-pill.is-selected {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .form-row-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.2vw, 2rem);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.55rem 0;
+    border: 0;
+    border-bottom: 6px solid var(--text);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+    border-radius: 0;
+    resize: vertical;
+    transition: border-color var(--t-fast) ease;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--accent);
+  }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .field-error {
+    min-height: 1.15rem;
+    font-size: 0.86rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .submit-btn {
+    width: 100%;
+    min-height: 58px;
+    padding: 1rem 2rem;
+    border: 0;
+    border-radius: var(--radius-btn);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: inherit;
+    font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+    font-weight: 500;
+    transition: background-color var(--t-fast) ease, transform var(--t-fast) ease;
+  }
+
+  .submit-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+  }
+
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+
+  .form-status {
+    padding: 1rem 1.15rem;
+    background: var(--surface-subtle);
+    border-left: 4px solid var(--accent);
+    font-size: 0.96rem;
+    line-height: 1.5;
+  }
+
+  .form-status :global(a) {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Footer */
+  .site-footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border-subtle);
+    padding: 1.5rem var(--space-4) 2.25rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .footer-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .footer-mark {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .footer-top {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    padding-bottom: 0.1rem;
+  }
+
+  .footer-top:hover {
+    border-bottom-color: currentColor;
+  }
+
+  @media (max-width: 899px) {
+    .contact {
+      padding-block: 2.5rem 2.75rem;
+      padding-inline: 1.15rem;
+    }
+
+    .contact-inner {
+      gap: 1.75rem;
+    }
+
+    .contact-title {
+      font-size: clamp(2rem, 10vw, 3.2rem);
+      border-bottom-width: 5px;
+    }
+
+    .contact-subtitle {
+      font-size: 1rem;
+    }
+
+    .contact-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .contact-socials {
+      gap: 0.7rem;
+    }
+
+    .social-card {
+      min-height: 62px;
+      gap: 0.9rem;
+      padding: 0.85rem 1.05rem;
+    }
+
+    .social-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .social-name {
+      font-size: 1.1rem;
+    }
+
+    .social-handle {
+      font-size: 0.82rem;
+    }
+
+    .contact-form {
+      gap: 1.25rem;
+    }
+
+    .form-label {
+      font-size: 1rem;
+    }
+
+    .form-row-two {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .field input,
+    .field textarea {
+      border-bottom-width: 4px;
+      font-size: 1rem;
+    }
+
+    .submit-btn {
+      min-height: 52px;
+      border-radius: 14px;
+    }
+
+    .site-footer {
+      padding-inline: 1.15rem;
+    }
+
+    .footer-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const topicPills = document.querySelectorAll('[data-topic-pill]');
+    const topicInput = document.getElementById('topic-input');
+    const socialButtons = document.querySelectorAll('[data-social-copy]');
+    const socialFeedback = document.getElementById('social-feedback');
+    const form = document.getElementById('contact-form');
+    const statusBox = document.getElementById('form-status');
+
+    topicPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const val = pill.getAttribute('data-topic-pill') || '';
+        topicPills.forEach((p) => {
+          const active = p === pill;
+          p.classList.toggle('is-selected', active);
+          p.setAttribute('aria-pressed', String(active));
+        });
+        if (topicInput) topicInput.value = val;
+      });
+    });
+
+    socialButtons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const name = btn.getAttribute('data-social-name') || 'Social';
+        const handle = btn.getAttribute('data-social-copy') || '';
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(handle);
+          }
+          if (socialFeedback) {
+            socialFeedback.textContent = `${name} handle copied: ${handle} (replace placeholder in Contact.astro with your real URL).`;
+          }
+        } catch {
+          if (socialFeedback) {
+            socialFeedback.textContent = `${name}: ${handle}`;
+          }
+        }
+      });
+    });
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('contact-name');
+      const emailEl = document.getElementById('contact-email');
+      const msgEl = document.getElementById('contact-message');
+      const errName = document.getElementById('error-name');
+      const errEmail = document.getElementById('error-email');
+      const errMsg = document.getElementById('error-message');
+
+      let valid = true;
+      const name = nameEl.value.trim();
+      const email = emailEl.value.trim();
+      const message = msgEl.value.trim();
+      const topic = topicInput?.value || 'Project';
+
+      errName.textContent = '';
+      errEmail.textContent = '';
+      errMsg.textContent = '';
+
+      if (!name) {
+        errName.textContent = 'Please enter your name.';
+        valid = false;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEmail.textContent = 'Please enter a valid email address.';
+        valid = false;
+      }
+      if (message.length < 6) {
+        errMsg.textContent = 'Please write at least 6 characters.';
+        valid = false;
+      }
+
+      if (!valid) {
+        if (statusBox) statusBox.hidden = true;
+        return;
+      }
+
+      const subject = encodeURIComponent(`[Ndyolio · ${topic}] Message from ${name}`);
+      const body = encodeURIComponent(`${message}\n\nFrom: ${name} (${email})`);
+
+      const targetEmail = form.getAttribute('data-contact-email') || 'hello@example.com';
+      if (statusBox) {
+        statusBox.hidden = false;
+        statusBox.innerHTML =
+          `<strong>Form validated for "${topic}".</strong> ` +
+          `No backend endpoint is connected yet, so nothing was sent over the network. ` +
+          `<a href="mailto:${targetEmail}?subject=${subject}&body=${body}">Open in email app</a>.`;
+      }
+    });
+  })();
+</script>

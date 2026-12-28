@@ -1,0 +1,261 @@
+---
+import { siteConfig } from '../data/site.config.js';
+const { profile } = siteConfig;
+---
+
+<section class="about" id="about" aria-labelledby="about-heading">
+  <div class="about-grid" data-parallax-root>
+    <div class="about-rail">
+      <h2 id="about-heading" class="about-vertical" data-parallax-speed="-78">ABOUT</h2>
+    </div>
+
+    <div class="about-mid" data-reveal>
+      <div class="about-photo-placeholder" data-parallax-speed="-40" role="img" aria-label="Image doesn't upload">
+        <span class="placeholder-tag">Image doesn't upload</span>
+      </div>
+
+      <div class="about-meta-list">
+        <div class="about-meta-item">
+          <h3 class="about-meta-label">Based in</h3>
+          <p class="about-meta-value">{profile.location}</p>
+        </div>
+
+        <div class="about-meta-item">
+          <h3 class="about-meta-label">What I do</h3>
+          <p class="about-meta-value">{profile.role}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-right" data-reveal>
+      <div class="about-copy">
+        <p class="about-greeting">{profile.aboutGreeting}</p>
+        <p class="about-lead">{profile.aboutLead}</p>
+        <p class="about-body">{profile.aboutBio}</p>
+      </div>
+
+      <div class="about-accent-block" data-parallax-speed="-48" role="img" aria-label="Image doesn't upload">
+        <span class="accent-caption">Image doesn't upload</span>
+      </div>
+    </div>
+  </div>
+  <slot />
+</section>
+
+<style>
+  .about {
+    background: var(--bg);
+    padding-top: clamp(3rem, 7vw, 6.5rem);
+    padding-bottom: 0;
+    scroll-margin-top: 72px;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 3.8fr) minmax(0, 5.4fr);
+    gap: clamp(1.5rem, 3.2vw, 3.5rem);
+    align-items: stretch;
+    min-height: clamp(620px, 82svh, 920px);
+    padding-inline: var(--space-4);
+  }
+
+  .about-rail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .about-vertical {
+    margin: 0;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: var(--fs-mega);
+    font-weight: 500;
+    line-height: 0.88;
+    letter-spacing: 0.24em;
+    color: var(--text);
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  .about-mid {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 2.6vw, 2.5rem);
+  }
+
+  .about-photo-placeholder {
+    width: 100%;
+    aspect-ratio: 12 / 11;
+    background: var(--panel);
+    color: var(--on-panel);
+    display: grid;
+    place-items: end start;
+    padding: 1.25rem;
+    position: relative;
+  }
+
+  .placeholder-tag {
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+  }
+
+  .about-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.1rem, 2vw, 1.75rem);
+  }
+
+  .about-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .about-meta-label {
+    margin: 0;
+    font-size: clamp(1.4rem, 2vw, 2rem);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .about-meta-value {
+    margin: 0;
+    font-size: clamp(0.98rem, 1.18vw, 1.25rem);
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  .about-right {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .about-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .about-greeting {
+    margin: 0;
+    font-size: clamp(1.9rem, 3.1vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .about-lead {
+    margin: 0;
+    font-size: clamp(1.18rem, 1.85vw, 2rem);
+    font-weight: 500;
+    line-height: 1.28;
+    color: var(--text-muted);
+  }
+
+  .about-body {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1rem, 1.32vw, 1.45rem);
+    line-height: 1.52;
+    color: var(--text);
+    max-width: 52ch;
+  }
+
+  .about-accent-block {
+    flex: 1;
+    min-height: clamp(220px, 34vw, 440px);
+    background: var(--accent);
+    color: var(--on-accent);
+    display: grid;
+    place-items: end start;
+    padding: 1.35rem;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+
+  .about-accent-block:hover {
+    transform: translateY(-3px);
+  }
+
+  .accent-caption {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    opacity: 0.9;
+  }
+
+  @media (max-width: 899px) {
+    .about {
+      padding-top: 2.5rem;
+      padding-bottom: 0;
+    }
+
+    .about-grid {
+      grid-template-columns: 1fr;
+      min-height: auto;
+      gap: 1.35rem;
+      padding-inline: 1.15rem;
+    }
+
+    .about-rail {
+      justify-content: flex-start;
+    }
+
+    .about-vertical {
+      writing-mode: horizontal-tb;
+      transform: none;
+      letter-spacing: 0.12em;
+      font-size: clamp(2.4rem, 11vw, 3.6rem);
+    }
+
+    .about-mid {
+      gap: 1rem;
+    }
+
+    .about-photo-placeholder {
+      aspect-ratio: 16 / 10;
+    }
+
+    .about-meta-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      padding-block: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .about-meta-label {
+      font-size: 1.05rem;
+    }
+
+    .about-meta-value {
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .about-right {
+      gap: 1.25rem;
+    }
+
+    .about-greeting {
+      font-size: clamp(1.6rem, 7vw, 2.2rem);
+    }
+
+    .about-lead {
+      font-size: clamp(1.05rem, 4.4vw, 1.35rem);
+    }
+
+    .about-body {
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .about-accent-block {
+      min-height: 150px;
+    }
+  }
+</style>

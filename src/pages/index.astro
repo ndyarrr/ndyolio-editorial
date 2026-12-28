@@ -1,0 +1,145 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Skills from '../components/Skills.astro';
+import Projects from '../components/Projects.astro';
+import Contact from '../components/Contact.astro';
+import ParallaxController from '../components/ParallaxController.astro';
+---
+
+<Layout>
+  <Header />
+  <main id="main-content">
+    <div class="home-about-stack" id="home-about-stack">
+      <Hero />
+      <About>
+        <Skills />
+      </About>
+    </div>
+    <Projects />
+    <Contact />
+  </main>
+  <ParallaxController />
+</Layout>
+
+<style is:global>
+  @media (min-width: 900px) {
+    .home-about-stack {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .home-about-stack > #home {
+      position: sticky;
+      top: 76px;
+      z-index: 1;
+      will-change: transform, opacity;
+      transform: scale(var(--stack-scale, 1));
+      opacity: var(--stack-opacity, 1);
+      transform-origin: center top;
+    }
+
+    .home-about-stack > #about {
+      position: relative;
+      z-index: 2;
+      background: var(--bg);
+      scroll-margin-top: 24px;
+    }
+
+    .home-about-stack > #about::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 100%;
+      height: clamp(48px, 7vh, 88px);
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        color-mix(in srgb, var(--bg) 72%, transparent) 55%,
+        var(--bg) 100%
+      );
+    }
+  }
+
+  @media (max-width: 899px) {
+    .home-about-stack > #home,
+    .home-about-stack > #about {
+      position: static;
+      transform: none;
+      opacity: 1;
+      box-shadow: none;
+    }
+
+    .home-about-stack > #about::before {
+      content: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const home = document.getElementById('home');
+    const about = document.getElementById('about');
+    if (!home || !about) return;
+
+    const mqDesktop = window.matchMedia('(min-width: 900px)');
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafId = 0;
+    let currentProgress = 0;
+    let targetProgress = 0;
+
+    const resetHome = () => {
+      currentProgress = 0;
+      targetProgress = 0;
+      home.style.removeProperty('--stack-scale');
+      home.style.removeProperty('--stack-opacity');
+    };
+
+    const tick = () => {
+      if (!mqDesktop.matches || mqReduced.matches) {
+        resetHome();
+        rafId = 0;
+        return;
+      }
+
+      const rect = about.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      targetProgress = Math.min(1, Math.max(0, (vh - rect.top) / vh));
+
+      const diff = targetProgress - currentProgress;
+      let stillMoving = false;
+      if (Math.abs(diff) > 0.001) {
+        currentProgress += diff * 0.14;
+        stillMoving = true;
+      } else {
+        currentProgress = targetProgress;
+      }
+
+      const scale = 1 - currentProgress * 0.06; // 1.0 -> 0.94
+      const opacity = 1 - currentProgress * 0.72; // 1.0 -> 0.28
+
+      home.style.setProperty('--stack-scale', scale.toFixed(4));
+      home.style.setProperty('--stack-opacity', opacity.toFixed(4));
+
+      if (stillMoving) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    mqDesktop.addEventListener?.('change', onScroll);
+    mqReduced.addEventListener?.('change', onScroll);
+    onScroll();
+  })();
+</script>
