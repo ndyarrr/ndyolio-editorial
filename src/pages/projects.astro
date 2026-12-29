@@ -103,7 +103,7 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
                   {proj.coverImage ? (
                     <>
                       <span class="dino-loader" data-archive-loader aria-hidden="true">
-                        <span class="dino-loader-sprite"></span>
+                        <canvas class="dino-loader-sprite" width="48" height="32"></canvas>
                         <span>Loading...</span>
                       </span>
                       <img
@@ -391,8 +391,8 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .archive-card:not(.span-wide) :global(.dino-loader-sprite) {
-    transform: scale(0.72);
-    transform-origin: center;
+    width: 72px;
+    height: 48px;
   }
 
   .archive-cover {

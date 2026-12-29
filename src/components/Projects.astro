@@ -50,7 +50,7 @@ const listPreview = hasProjects ? projects.slice(0, 4) : [];
             {featured?.coverImage ? (
               <>
                 <span class="dino-loader" id="featured-loader" aria-hidden="true">
-                  <span class="dino-loader-sprite"></span>
+                  <canvas class="dino-loader-sprite" width="48" height="32"></canvas>
                   <span>Loading...</span>
                 </span>
                 <img
@@ -535,7 +535,7 @@ const listPreview = hasProjects ? projects.slice(0, 4) : [];
 
   @media (max-width: 899px) {
     .projects {
-      padding-block: 2.75rem 3.25rem;
+      padding-block: 4rem 0;
       padding-inline: 1.15rem;
     }
 
@@ -651,7 +651,7 @@ const listPreview = hasProjects ? projects.slice(0, 4) : [];
           const loader = document.createElement('span');
           loader.className = 'dino-loader';
           loader.setAttribute('aria-hidden', 'true');
-          loader.innerHTML = '<span class="dino-loader-sprite"></span><span>Loading...</span>';
+          loader.innerHTML = '<canvas class="dino-loader-sprite" width="48" height="32"></canvas><span>Loading...</span>';
           const img = document.createElement('img');
           img.src = p.coverImage;
           img.alt = p.title;

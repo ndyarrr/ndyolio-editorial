@@ -2,8 +2,20 @@
 import { siteConfig } from '../data/site.config.js';
 const { skills, skillCollageTop, skillCollageBottom } = siteConfig;
 
-const topLoop = [...skillCollageTop, ...skillCollageTop];
-const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
+const topReal = skillCollageTop.filter((t) => Boolean(t.image));
+const bottomReal = skillCollageBottom.filter((t) => Boolean(t.image));
+const totalReal = topReal.length + bottomReal.length;
+const canAnimate = totalReal >= 2;
+
+const buildMarquee = (items: typeof topReal) => {
+  if (items.length === 0) return { list: [] as typeof topReal, originalLen: 0 };
+  // Only double once for a seamless infinite loop — no extra filler copies
+  return { list: [...items, ...items], originalLen: items.length };
+};
+
+const topMarquee = canAnimate ? buildMarquee(topReal) : { list: topReal, originalLen: topReal.length };
+const bottomMarquee = canAnimate ? buildMarquee(bottomReal) : { list: bottomReal, originalLen: bottomReal.length };
+const countClass = totalReal === 1 ? 'count-1' : totalReal === 2 ? 'count-2' : totalReal === 3 ? 'count-3' : 'count-many';
 ---
 
 <section class="skills" id="skills" data-parallax-root aria-labelledby="skills-heading">
@@ -86,71 +98,67 @@ const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
       <span id="skills-status-note">{skills[1].note}</span>
     </div>
 
-    <button
-      type="button"
-      class="marquee-toggle"
-      id="marquee-toggle"
-      aria-pressed="false"
+    {canAnimate && (
+      <button
+        type="button"
+        class="marquee-toggle"
+        id="marquee-toggle"
+        aria-pressed="false"
+      >
+        Pause motion
+      </button>
+    )}
+  </div>
+
+  {totalReal > 0 && (
+    <div
+      class={`skills-collage ${countClass} ${!canAnimate ? 'is-single' : ''} ${topReal.length === 0 || bottomReal.length === 0 ? 'is-single-row' : ''}`}
+      id="skills-collage"
+      data-parallax-speed="-42"
     >
-      Pause motion
-    </button>
-  </div>
+      {topMarquee.list.length > 0 && (
+        <div class="collage-row collage-row-top">
+          <div class={`collage-track ${canAnimate ? 'track-left' : 'track-static'}`}>
+            {topMarquee.list.map((tile, idx) => (
+              <button
+                type="button"
+                class={`collage-tile ${tile.skill === skills[1].id ? 'is-highlighted' : ''}`}
+                data-collage-tile
+                data-skill={tile.skill}
+                style={`--tile-bg: ${tile.tone}; --tile-fg: ${tile.onTone};`}
+                aria-label={`Highlight ${tile.skill}: ${tile.label}`}
+                aria-hidden={idx >= topMarquee.originalLen ? 'true' : undefined}
+                tabindex={idx >= topMarquee.originalLen ? -1 : undefined}
+              >
+                <img src={tile.image} alt={tile.label} class="tile-image" loading="lazy" width="420" height="300" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-  <div class="skills-collage" id="skills-collage" data-parallax-speed="-42">
-    <div class="collage-row collage-row-top">
-      <div class="collage-track track-left">
-        {topLoop.map((tile, idx) => (
-          <button
-            type="button"
-            class={`collage-tile ${tile.skill === skills[1].id ? 'is-highlighted' : ''}`}
-            data-collage-tile
-            data-skill={tile.skill}
-            style={`--tile-bg: ${tile.tone}; --tile-fg: ${tile.onTone};`}
-            aria-label={`Highlight ${tile.skill}: ${tile.label}`}
-            aria-hidden={idx >= skillCollageTop.length ? 'true' : undefined}
-            tabindex={idx >= skillCollageTop.length ? -1 : undefined}
-          >
-            {tile.image ? (
-              <img src={tile.image} alt={tile.label} class="tile-image" loading="lazy" width="420" height="300" />
-            ) : (
-              <>
-                <span class="tile-label">{tile.label}</span>
-                {tile.tag && <span class="tile-tag">{tile.tag}</span>}
-              </>
-            )}
-          </button>
-        ))}
-      </div>
+      {bottomMarquee.list.length > 0 && (
+        <div class="collage-row collage-row-bottom">
+          <div class={`collage-track ${canAnimate ? 'track-right' : 'track-static'}`}>
+            {bottomMarquee.list.map((tile, idx) => (
+              <button
+                type="button"
+                class={`collage-tile ${tile.skill === skills[1].id ? 'is-highlighted' : ''}`}
+                data-collage-tile
+                data-skill={tile.skill}
+                style={`--tile-bg: ${tile.tone}; --tile-fg: ${tile.onTone};`}
+                aria-label={`Highlight ${tile.skill}: ${tile.label}`}
+                aria-hidden={idx >= bottomMarquee.originalLen ? 'true' : undefined}
+                tabindex={idx >= bottomMarquee.originalLen ? -1 : undefined}
+              >
+                <img src={tile.image} alt={tile.label} class="tile-image" loading="lazy" width="420" height="300" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
-
-    <div class="collage-row collage-row-bottom">
-      <div class="collage-track track-right">
-        {bottomLoop.map((tile, idx) => (
-          <button
-            type="button"
-            class={`collage-tile ${tile.skill === skills[1].id ? 'is-highlighted' : ''}`}
-            data-collage-tile
-            data-skill={tile.skill}
-            style={`--tile-bg: ${tile.tone}; --tile-fg: ${tile.onTone};`}
-            aria-label={`Highlight ${tile.skill}: ${tile.label}`}
-            aria-hidden={idx >= skillCollageBottom.length ? 'true' : undefined}
-            tabindex={idx >= skillCollageBottom.length ? -1 : undefined}
-          >
-            {tile.image ? (
-              <img src={tile.image} alt={tile.label} class="tile-image" loading="lazy" width="420" height="300" />
-            ) : (
-              <>
-                <span class="tile-label">
-                  {tile.label}
-                </span>
-                {tile.tag && <span class="tile-tag">{tile.tag}</span>}
-              </>
-            )}
-          </button>
-        ))}
-      </div>
-    </div>
-  </div>
+  )}
 </section>
 
 <script type="application/json" id="skills-data" set:html={JSON.stringify(skills)}></script>
@@ -366,10 +374,17 @@ const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
 
   .collage-row {
     width: 100%;
-    overflow-x: clip;
+    overflow-x: auto;
     overflow-y: visible;
     display: flex;
     padding-block: 0.75rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .collage-row::-webkit-scrollbar {
+    display: none;
   }
 
   .collage-row-top {
@@ -384,6 +399,43 @@ const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
     padding-bottom: 1.25rem;
   }
 
+  .skills-collage.is-single-row .collage-row-bottom {
+    margin-top: 0;
+  }
+
+  .skills-collage.is-single {
+    padding-inline: var(--space-4);
+  }
+
+  .skills-collage.is-single .collage-row {
+    justify-content: center;
+  }
+
+  .skills-collage.is-single .collage-track {
+    width: 100%;
+    padding-right: 0;
+    justify-content: center;
+  }
+
+  .skills-collage.is-single .collage-tile {
+    width: min(100%, 960px);
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Dynamic card sizing matching actual uploaded count */
+  .skills-collage.count-2 .collage-tile {
+    width: clamp(360px, 46vw, 760px);
+  }
+
+  .skills-collage.count-3 .collage-tile {
+    width: clamp(300px, 34vw, 560px);
+  }
+
+  .skills-collage.count-many .collage-tile {
+    width: clamp(260px, 30vw, 460px);
+  }
+
   .collage-track {
     display: flex;
     gap: clamp(1rem, 2.2vw, 2.5rem);
@@ -392,34 +444,14 @@ const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
     will-change: transform;
   }
 
-  .track-left {
-    animation: marqueeLeft 34s linear infinite;
+  .track-static {
+    animation: none;
+    will-change: auto;
   }
 
+  .track-left,
   .track-right {
-    animation: marqueeRight 38s linear infinite;
-  }
-
-  .skills-collage.is-paused .collage-track {
-    animation-play-state: paused;
-  }
-
-  @keyframes marqueeLeft {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  @keyframes marqueeRight {
-    from {
-      transform: translateX(-50%);
-    }
-    to {
-      transform: translateX(0);
-    }
+    animation: none;
   }
 
   .collage-tile {
@@ -502,7 +534,7 @@ const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
 
   @media (max-width: 899px) {
     .skills {
-      padding-block: 2.5rem 3rem;
+      padding-block: 4rem 0;
     }
 
     .skills-head {
@@ -515,27 +547,52 @@ const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
       font-size: clamp(2.4rem, 11vw, 3.6rem);
     }
 
+    .skills-strip-wrap::before,
+    .skills-strip-wrap::after {
+      display: none;
+    }
+
     .skills-strip {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
       width: 100%;
       min-height: auto;
+      background: transparent;
+      color: var(--text);
+      overflow: visible;
     }
 
-    .skill-tab {
-      justify-content: flex-start;
-      padding: 0.85rem 1rem;
-      font-size: 1rem;
-      border-right: 2px solid var(--divider);
-      border-bottom: 2px solid var(--divider);
+    .skill-tab,
+    .skill-tab:last-child {
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 68px;
+      padding: 0.65rem 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1.5px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text);
+      text-align: center;
     }
 
-    .skill-tab:nth-child(2n) {
-      border-right: 0;
+    .skill-tab:hover,
+    .skill-tab:focus-visible,
+    .skill-tab:last-child:hover,
+    .skill-tab:last-child:focus-visible {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--accent);
+      padding-inline: 0.4rem;
     }
 
-    .skill-tab:nth-last-child(-n + 2) {
-      border-bottom: 0;
+    .skill-tab.is-active,
+    .skill-tab:last-child.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
     }
 
     .skill-icon {
@@ -546,30 +603,71 @@ const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
     .skill-tab-label-wrap {
       grid-template-columns: 1fr;
       opacity: 1;
-      margin-left: 0.6rem;
+      margin-left: 0;
     }
 
     .skills-meta-bar {
       padding-inline: 1.15rem;
-      margin-top: 0.85rem;
+      margin-top: 0.9rem;
     }
 
+    /* On mobile: static single image when only 1 photo; smooth marquee when 2+ photos */
     .skills-collage {
-      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      margin-top: 1.25rem;
+      padding-inline: 0;
+      padding-block: 0.5rem 0.75rem;
+    }
+
+    .skills-collage.is-single {
+      padding-inline: 1.15rem;
+    }
+
+    .collage-row {
+      display: flex;
+      padding-block: 0.35rem;
+      overflow-x: auto;
+      overflow-y: visible;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+
+    .collage-row::-webkit-scrollbar {
+      display: none;
     }
 
     .collage-row-bottom {
-      margin-top: 0.7rem;
+      margin-top: 0.45rem;
+      padding-bottom: 0;
     }
 
-    .collage-tile {
-      width: clamp(200px, 60vw, 270px);
-      height: clamp(135px, 38vw, 185px);
-      padding: 0.9rem;
+    .skills-collage.is-single-row .collage-row-bottom {
+      margin-top: 0;
     }
 
-    .tile-label-center {
-      font-size: 1.65rem;
+    .collage-track {
+      display: flex;
+      gap: 0.75rem;
+      padding-right: 0.75rem;
+      width: max-content;
+    }
+
+    .skills-collage.is-single .collage-track {
+      width: 100%;
+      padding-right: 0;
+    }
+
+    .skills-collage .collage-tile {
+      width: clamp(220px, 64vw, 290px);
+      height: auto;
+      aspect-ratio: 16 / 9;
+      padding: 0;
+    }
+
+    .skills-collage.is-single .collage-tile {
+      width: 100%;
     }
   }
 </style>
@@ -650,11 +748,107 @@ const bottomLoop = [...skillCollageBottom, ...skillCollageBottom];
       resetSkills();
     });
 
+    let isPaused = false;
     toggleBtn?.addEventListener('click', () => {
-      const paused = collage?.classList.toggle('is-paused');
-      toggleBtn.setAttribute('aria-pressed', String(Boolean(paused)));
-      toggleBtn.textContent = paused ? 'Play motion' : 'Pause motion';
+      isPaused = Boolean(collage?.classList.toggle('is-paused'));
+      toggleBtn.setAttribute('aria-pressed', String(isPaused));
+      toggleBtn.textContent = isPaused ? 'Play motion' : 'Pause motion';
     });
+
+    // Interactive seamless auto-scroll via scrollLeft:
+    // supports mobile finger swipe, desktop 2-finger trackpad slide, and Shift + mouse wheel.
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const rows = Array.from(collage ? collage.querySelectorAll('.collage-row') : []);
+    const canAutoScroll = collage && !collage.classList.contains('is-single') && rows.length > 0;
+
+    if (canAutoScroll) {
+      const rowStates = rows.map((row) => {
+        const track = row.querySelector('.collage-track');
+        const dir = track?.classList.contains('track-right') ? -1 : 1;
+        return {
+          row,
+          dir,
+          speed: dir === 1 ? 38 : 34, // px/s
+          pos: dir === -1 ? Math.max(0, row.scrollWidth / 2) : 0,
+          userHoldUntil: 0,
+        };
+      });
+
+      const wrapPos = (st) => {
+        const half = st.row.scrollWidth / 2;
+        if (half <= 0) return;
+        if (st.pos >= half) st.pos -= half;
+        if (st.pos < 0) st.pos += half;
+      };
+
+      const holdRow = (st, ms = 1000) => {
+        st.userHoldUntil = performance.now() + ms;
+      };
+
+      rowStates.forEach((st) => {
+        if (st.dir === -1) {
+          st.row.scrollLeft = st.pos;
+        }
+
+        // Touch / finger swipe with 1s cooldown
+        st.row.addEventListener('pointerdown', () => holdRow(st, 1000), { passive: true });
+        st.row.addEventListener('touchstart', () => holdRow(st, 1000), { passive: true });
+        st.row.addEventListener('touchmove', () => holdRow(st, 1000), { passive: true });
+        st.row.addEventListener('scroll', () => {
+          const half = st.row.scrollWidth / 2;
+          if (performance.now() < st.userHoldUntil) {
+            st.pos = st.row.scrollLeft;
+            if (half > 0) {
+              if (st.pos >= half) {
+                st.pos -= half;
+                st.row.scrollLeft = st.pos;
+              } else if (st.pos <= 0 && st.dir === -1) {
+                st.pos += half;
+                st.row.scrollLeft = st.pos;
+              }
+            }
+          }
+        }, { passive: true });
+
+        // 2-finger trackpad horizontal slide & Shift + mouse wheel (1s cooldown)
+        st.row.addEventListener(
+          'wheel',
+          (e) => {
+            if (e.shiftKey && Math.abs(e.deltaY) > 0 && Math.abs(e.deltaX) < Math.abs(e.deltaY)) {
+              e.preventDefault();
+              holdRow(st, 1000);
+              st.pos = st.row.scrollLeft + e.deltaY;
+              wrapPos(st);
+              st.row.scrollLeft = st.pos;
+            } else if (Math.abs(e.deltaX) > 0) {
+              holdRow(st, 1000);
+            }
+          },
+          { passive: false }
+        );
+      });
+
+      let lastTs = performance.now();
+      const loopRows = (now) => {
+        const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
+        lastTs = now;
+
+        if (!isPaused && !mqReduced.matches) {
+          rowStates.forEach((st) => {
+            if (now < st.userHoldUntil) return;
+            const half = st.row.scrollWidth / 2;
+            if (half <= st.row.clientWidth * 0.25) return;
+            st.pos += st.dir * st.speed * dt;
+            wrapPos(st);
+            st.row.scrollLeft = st.pos;
+          });
+        }
+
+        requestAnimationFrame(loopRows);
+      };
+
+      requestAnimationFrame(loopRows);
+    }
 
     // Edge fade indicators for horizontal scroll hint on .skills-strip
     const stripWrap = document.getElementById('skills-strip-wrap');

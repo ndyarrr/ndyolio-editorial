@@ -581,8 +581,8 @@ const { profile } = siteConfig;
   /* Phone editorial poster layout (<= 599px) */
   @media (max-width: 599px) {
     .hero {
-      padding-top: 1.5rem;
-      padding-bottom: 2.25rem;
+      padding-top: 0.9rem;
+      padding-bottom: 1.5rem;
     }
 
     .hero-grid {
@@ -597,7 +597,7 @@ const { profile } = siteConfig;
       align-items: stretch;
       justify-items: center;
       gap: 0;
-      padding-inline: 1.5rem;
+      padding-inline: 1.25rem;
     }
 
     .hero-left,
@@ -613,20 +613,20 @@ const { profile } = siteConfig;
       flex-wrap: wrap;
       justify-content: center;
       align-items: baseline;
-      gap: 0.15rem 0.4rem;
-      margin-bottom: 0.45rem;
+      gap: 0.15rem 0.35rem;
+      margin-bottom: 0.3rem;
       text-align: center;
       animation: heroEnter 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .hero-welcome {
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 500;
       color: var(--text);
     }
 
     .hero-subtitle {
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 400;
       color: var(--text-muted);
     }
@@ -638,14 +638,14 @@ const { profile } = siteConfig;
       flex-wrap: wrap;
       justify-content: center;
       align-items: baseline;
-      column-gap: 0.32em;
+      column-gap: 0.3em;
       row-gap: 0.02em;
       text-align: center;
       max-width: 100%;
-      font-size: clamp(2rem, 9.2vw, 2.8rem);
+      font-size: clamp(1.95rem, 9vw, 2.5rem);
       line-height: 1.04;
       letter-spacing: -0.03em;
-      margin-bottom: 1.15rem;
+      margin-bottom: 0.65rem;
       animation: heroEnter 740ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
     }
 
@@ -656,20 +656,20 @@ const { profile } = siteConfig;
       align-items: flex-end;
       min-height: 0;
       margin-top: 0;
-      margin-bottom: 1.15rem;
+      margin-bottom: 0.65rem;
       overflow: visible;
       z-index: 1;
       animation: heroEnter 820ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
     }
 
     .hero-portrait {
-      width: min(72vw, 250px);
-      max-width: 250px;
+      width: min(56vw, 195px);
+      max-width: 195px;
       height: auto;
-      max-height: none;
+      max-height: 255px;
       aspect-ratio: 3 / 4;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
     }
 
     .hero-panel {
@@ -677,15 +677,17 @@ const { profile } = siteConfig;
       position: relative;
       z-index: 3;
       width: 100%;
-      max-width: 420px;
-      padding: 0.95rem 1.15rem;
+      max-width: 380px;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0;
       text-align: center;
       margin-bottom: 0.9rem;
       animation: heroEnter 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
     }
 
     .hero-panel p {
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       line-height: 1.48;
     }
 

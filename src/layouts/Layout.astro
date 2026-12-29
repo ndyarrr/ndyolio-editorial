@@ -20,6 +20,7 @@ const {
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preload" as="image" href="/images/dino/raptor.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -67,6 +68,72 @@ const {
         );
 
         targets.forEach((el) => io.observe(el));
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        const canvases = () => Array.from(document.querySelectorAll('canvas.dino-loader-sprite'));
+        if (canvases().length === 0) return;
+
+        const img = new Image();
+        img.src = '/images/dino/raptor.png';
+        let tinted = null;
+        let lastColor = '';
+
+        const getTinted = () => {
+          const color =
+            getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() ||
+            '#b74735';
+          if (tinted && lastColor === color) return tinted;
+          lastColor = color;
+          const off = document.createElement('canvas');
+          off.width = img.width;
+          off.height = img.height;
+          const octx = off.getContext('2d');
+          if (!octx) return img;
+          octx.imageSmoothingEnabled = false;
+          octx.drawImage(img, 0, 0);
+          octx.globalCompositeOperation = 'source-in';
+          octx.fillStyle = color;
+          octx.fillRect(0, 0, off.width, off.height);
+          tinted = off;
+          return off;
+        };
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let frame = 0;
+        let last = 0;
+
+        const tick = (now) => {
+          if (!img.complete || img.naturalWidth === 0) {
+            requestAnimationFrame(tick);
+            return;
+          }
+          const active = canvases().filter((c) => {
+            const p = c.closest('.dino-loader');
+            return p && !p.classList.contains('is-loaded');
+          });
+          if (active.length === 0) {
+            setTimeout(() => requestAnimationFrame(tick), 250);
+            return;
+          }
+          if (!reduced && now - last >= 90) {
+            last = now;
+            frame = (frame + 1) % 8;
+          }
+          const sheet = getTinted();
+          active.forEach((c) => {
+            const ctx = c.getContext('2d');
+            if (!ctx) return;
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, 48, 32);
+            ctx.drawImage(sheet, frame * 48, 0, 48, 32, 0, 0, 48, 32);
+          });
+          requestAnimationFrame(tick);
+        };
+
+        img.addEventListener('load', () => requestAnimationFrame(tick), { once: true });
+        requestAnimationFrame(tick);
       })();
     </script>
   </body>

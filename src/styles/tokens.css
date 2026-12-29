@@ -221,33 +221,11 @@ button:disabled,
 }
 
 .dino-loader-sprite {
+  display: block;
   width: 96px;
   height: 64px;
-  background-color: var(--accent);
-  -webkit-mask-image: url('/images/dino/raptor.png');
-  mask-image: url('/images/dino/raptor.png');
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: 768px 64px;
-  mask-size: 768px 64px;
-  animation: dinoLoaderRun 720ms steps(8) infinite;
-}
-
-@keyframes dinoLoaderRun {
-  from {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-  }
-  to {
-    -webkit-mask-position: -768px 0;
-    mask-position: -768px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dino-loader-sprite {
-    animation: none;
-  }
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 /* Reduced motion */

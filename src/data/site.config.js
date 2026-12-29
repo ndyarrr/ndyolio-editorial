@@ -134,10 +134,10 @@ export const siteConfig = {
       title: 'Ndynamically SDDM',
       category: 'SDDM', // Opsional untuk filter di halaman /projects
       description: 'I created an SDDM that features 4 wallpaper modes.',
-      date: '19 Desember 2026',
+      date: 'December 19, 2026',
       role: 'QML UI Developer',
       stack: ['QML', 'Qt Quick', 'Ffmpeg', 'JavaScript'],
-      details: 'Penjelasan lengkap tentang tujuan, fitur, dan hasil project.',
+      details: 'An SDDM login theme featuring 4 selectable wallpaper modes built with QML and Qt Quick.',
       coverImage: '/assets/projects/sddm/material-you.png', // Simpan gambar di folder public/images/
       demoUrl: 'https://contoh-demo.com',
       repoUrl: 'https://github.com/ndyarrr/ndynamically-sddm',
@@ -147,10 +147,10 @@ export const siteConfig = {
       title: 'Ndyolio Portofolio',
       category: 'Web', // Opsional untuk filter di halaman /projects
       description: 'An editorial-themed portfolio built using Astro',
-      date: '28 Desember 2026',
+      date: 'December 28, 2026',
       role: 'Web Developer',
       stack: ['Astro', 'TypeScript', 'CSS'],
-      details: 'Penjelasan lengkap tentang tujuan, fitur, dan hasil project.',
+      details: 'An editorial-themed portfolio website built with Astro, featuring interactive parallax and a pixel raptor mini game.',
       coverImage: '/assets/projects/web/ndyolio/ndyolio.png', // Simpan gambar di folder public/images/
       demoUrl: 'https://contoh-demo.com',
       repoUrl: 'https://github.com/ndyarrr/ndyolio-editorial',

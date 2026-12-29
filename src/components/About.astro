@@ -189,7 +189,7 @@ const { profile } = siteConfig;
 
   @media (max-width: 899px) {
     .about {
-      padding-top: 2.5rem;
+      padding-top: 4rem;
       padding-bottom: 0;
     }
 
@@ -215,8 +215,10 @@ const { profile } = siteConfig;
       gap: 1rem;
     }
 
-    .about-photo-placeholder {
-      aspect-ratio: 16 / 10;
+    /* Hide empty image placeholders on mobile */
+    .about-photo-placeholder,
+    .about-accent-block {
+      display: none;
     }
 
     .about-meta-list {
@@ -252,10 +254,6 @@ const { profile } = siteConfig;
     .about-body {
       font-size: 0.96rem;
       line-height: 1.55;
-    }
-
-    .about-accent-block {
-      min-height: 150px;
     }
   }
 </style>
