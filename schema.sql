@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS dino_highscore (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  score INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT OR IGNORE INTO dino_highscore (id, score) VALUES (1, 0);

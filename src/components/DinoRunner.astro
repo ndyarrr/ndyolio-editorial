@@ -12,6 +12,7 @@
 
   <div class="dino-hud-wrap">
     <div class="dino-hud" aria-live="off">
+      <span class="dino-global-hi" id="dino-global-hi">GLOBAL 00000</span>
       <span class="dino-hi" id="dino-hi" hidden>HI 00000</span>
       <span class="dino-score" id="dino-score">00000</span>
     </div>
@@ -81,8 +82,17 @@
     right: 0;
     padding-inline: var(--space-4);
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     pointer-events: none;
+  }
+
+  .dino-global-hi {
+    font-size: clamp(0.85rem, 1.1vw, 1rem);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--accent);
   }
 
   .dino-hud {
@@ -114,6 +124,7 @@
     const canvas = document.getElementById('dino-canvas');
     const scoreEl = document.getElementById('dino-score');
     const hiEl = document.getElementById('dino-hi');
+    const globalHiEl = document.getElementById('dino-global-hi');
 
     if (!root || !canvas) return;
     const ctx = canvas.getContext('2d');
@@ -201,6 +212,7 @@
     const padScore = (n) => String(Math.floor(n)).padStart(5, '0');
 
     let highScore = 0;
+    let globalHighScore = 0;
     try {
       highScore = Number(localStorage.getItem(STORAGE_KEY)) || 0;
     } catch {}
@@ -209,10 +221,46 @@
       if (!hiEl) return;
       if (highScore > 0) {
         hiEl.hidden = false;
-        hiEl.textContent = `HI ${padScore(highScore)}`;
+        hiEl.textContent = `${padScore(highScore)}`;
+      }
+    };
+    const syncGlobalHiUI = () => {
+      if (globalHiEl) {
+        globalHiEl.textContent = `HI ${padScore(globalHighScore)}`;
       }
     };
     syncHiUI();
+    syncGlobalHiUI();
+
+    const loadGlobalHighScore = async () => {
+      try {
+        const res = await fetch('/api/highscore', { headers: { accept: 'application/json' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data?.score === 'number' && data.score > globalHighScore) {
+          globalHighScore = Math.floor(data.score);
+          syncGlobalHiUI();
+        }
+      } catch {}
+    };
+
+    const submitGlobalHighScore = async (newScore) => {
+      try {
+        const res = await fetch('/api/highscore', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ score: Math.floor(newScore) }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data?.score === 'number' && data.score >= globalHighScore) {
+          globalHighScore = Math.floor(data.score);
+          syncGlobalHiUI();
+        }
+      } catch {}
+    };
+
+    loadGlobalHighScore();
 
     // State machine: 'idle' | 'start' | 'playing' | 'crashed' | 'recovering' | 'returning'
     let state = 'idle';
@@ -358,6 +406,11 @@
           localStorage.setItem(STORAGE_KEY, String(highScore));
         } catch {}
         syncHiUI();
+      }
+      if (rounded > globalHighScore) {
+        globalHighScore = rounded;
+        syncGlobalHiUI();
+        submitGlobalHighScore(rounded);
       }
       if (scoreEl) scoreEl.textContent = padScore(rounded);
       rockSinkElapsed = 0;
