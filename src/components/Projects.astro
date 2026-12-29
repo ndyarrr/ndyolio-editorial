@@ -48,15 +48,21 @@ const listPreview = hasProjects ? projects.slice(0, 4) : [];
           >
             <span class="tilt-glare" aria-hidden="true"></span>
             {featured?.coverImage ? (
-              <img
-                src={featured.coverImage}
-                alt={featured.title}
-                class="featured-cover"
-                id="featured-cover"
-                loading="lazy"
-                width="960"
-                height="600"
-              />
+              <>
+                <span class="dino-loader" id="featured-loader" aria-hidden="true">
+                  <span class="dino-loader-sprite"></span>
+                  <span>Loading...</span>
+                </span>
+                <img
+                  src={featured.coverImage}
+                  alt={featured.title}
+                  class="featured-cover"
+                  id="featured-cover"
+                  loading="lazy"
+                  width="960"
+                  height="600"
+                />
+              </>
             ) : (
               <div class="featured-no-photo" id="featured-no-photo">
                 <span>No image yet</span>
@@ -601,6 +607,18 @@ const listPreview = hasProjects ? projects.slice(0, 4) : [];
     if (projects.length === 0) return;
 
     const featuredBtn = document.getElementById('featured-card-btn');
+    const featuredCoverInit = document.getElementById('featured-cover');
+    const featuredLoaderInit = document.getElementById('featured-loader');
+    const hideLoader = (img, loader) => {
+      if (!img || !loader) return;
+      const done = () => loader.classList.add('is-loaded');
+      if (img.complete && img.naturalWidth > 0) done();
+      else {
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      }
+    };
+    hideLoader(featuredCoverInit, featuredLoaderInit);
     const featuredNum = document.getElementById('featured-num');
     const featuredTitle = document.getElementById('featured-title');
     const featuredDesc = document.getElementById('featured-desc');
@@ -630,12 +648,18 @@ const listPreview = hasProjects ? projects.slice(0, 4) : [];
         featuredBtn.innerHTML = '';
         if (glare) featuredBtn.appendChild(glare);
         if (p.coverImage) {
+          const loader = document.createElement('span');
+          loader.className = 'dino-loader';
+          loader.setAttribute('aria-hidden', 'true');
+          loader.innerHTML = '<span class="dino-loader-sprite"></span><span>Loading...</span>';
           const img = document.createElement('img');
           img.src = p.coverImage;
           img.alt = p.title;
           img.className = 'featured-cover';
           img.loading = 'lazy';
+          featuredBtn.appendChild(loader);
           featuredBtn.appendChild(img);
+          hideLoader(img, loader);
         } else {
           const empty = document.createElement('div');
           empty.className = 'featured-no-photo';

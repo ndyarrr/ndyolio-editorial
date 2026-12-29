@@ -101,14 +101,21 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
                 >
                   <span class="tilt-glare" aria-hidden="true"></span>
                   {proj.coverImage ? (
-                    <img
-                      src={proj.coverImage}
-                      alt={proj.title}
-                      class="archive-cover"
-                      loading="lazy"
-                      width="800"
-                      height="500"
-                    />
+                    <>
+                      <span class="dino-loader" data-archive-loader aria-hidden="true">
+                        <span class="dino-loader-sprite"></span>
+                        <span>Loading...</span>
+                      </span>
+                      <img
+                        src={proj.coverImage}
+                        alt={proj.title}
+                        class="archive-cover"
+                        data-archive-img
+                        loading="lazy"
+                        width="800"
+                        height="500"
+                      />
+                    </>
                   ) : (
                     <span class="archive-no-photo">No image yet</span>
                   )}
@@ -376,6 +383,16 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--on-panel);
     display: grid;
     place-items: center;
+  }
+
+  .archive-card:not(.span-wide) :global(.dino-loader) {
+    font-size: 0.9rem;
+    gap: 0.25rem;
+  }
+
+  .archive-card:not(.span-wide) :global(.dino-loader-sprite) {
+    transform: scale(0.72);
+    transform-origin: center;
   }
 
   .archive-cover {
@@ -681,6 +698,17 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
 
     const dataEl = document.getElementById('archive-projects-data');
     if (!dataEl) return;
+    document.querySelectorAll('.archive-card-media').forEach((media) => {
+      const img = media.querySelector('[data-archive-img]');
+      const loader = media.querySelector('[data-archive-loader]');
+      if (!img || !loader) return;
+      const done = () => loader.classList.add('is-loaded');
+      if (img.complete && img.naturalWidth > 0) done();
+      else {
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      }
+    });
     const projects = JSON.parse(dataEl.textContent || '[]');
     if (projects.length === 0) return;
 
