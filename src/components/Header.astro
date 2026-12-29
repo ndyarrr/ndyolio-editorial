@@ -148,17 +148,29 @@ const navItems = [
     top: 0;
     z-index: 100;
     width: 100%;
+    background: rgba(255, 255, 255, 0.72);
     background: color-mix(in srgb, var(--bg) 70%, transparent);
-    backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
     transition: background-color var(--t-med) var(--ease-out), border-color var(--t-fast) ease;
     border-bottom: 1px solid transparent;
     view-transition-name: none;
   }
 
+  :global([data-theme='dark']) .site-header {
+    background: rgba(22, 22, 21, 0.72);
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+  }
+
   .site-header.is-scrolled {
+    background: rgba(255, 255, 255, 0.78);
     background: color-mix(in srgb, var(--bg) 76%, transparent);
     border-bottom-color: var(--border-subtle);
+  }
+
+  :global([data-theme='dark']) .site-header.is-scrolled {
+    background: rgba(22, 22, 21, 0.78);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
   }
 
   .header-inner {
