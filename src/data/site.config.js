@@ -132,29 +132,29 @@ export const siteConfig = {
     {
       id: 'project-1',
       title: 'Ndynamically SDDM',
-      category: 'Web', // Opsional untuk filter di halaman /projects
+      category: 'SDDM', // Opsional untuk filter di halaman /projects
       description: 'I created an SDDM that features 4 wallpaper modes.',
       date: '19 Desember 2026',
-      role: 'Web Developer',
-      stack: ['QML', 'Qt Quick', 'ffmpeg', 'JavaScript'],
+      role: 'QML UI Developer',
+      stack: ['QML', 'Qt Quick', 'Ffmpeg', 'JavaScript'],
       details: 'Penjelasan lengkap tentang tujuan, fitur, dan hasil project.',
       coverImage: '/assets/projects/sddm/material-you.png', // Simpan gambar di folder public/images/
       demoUrl: 'https://contoh-demo.com',
       repoUrl: 'https://github.com/ndyarrr/ndynamically-sddm',
     },
-    // {
-    //   id: 'project-1',
-    //   title: 'Judul Project Asli',
-    //   category: 'Web', // Opsional untuk filter di halaman /projects
-    //   description: 'Deskripsi singkat project Anda',
-    //   date: 'Desember 2026',
-    //   role: 'Web Developer',
-    //   stack: ['Astro', 'TypeScript', 'CSS'],
-    //   details: 'Penjelasan lengkap tentang tujuan, fitur, dan hasil project.',
-    //   coverImage: '/images/project-1.jpg', // Simpan gambar di folder public/images/
-    //   demoUrl: 'https://contoh-demo.com',
-    //   repoUrl: 'https://github.com/username/repo',
-    // },
+    {
+      id: 'project-2',
+      title: 'Ndyolio Portofolio',
+      category: 'Web', // Opsional untuk filter di halaman /projects
+      description: 'An editorial-themed portfolio built using Astro',
+      date: '28 Desember 2026',
+      role: 'Web Developer',
+      stack: ['Astro', 'TypeScript', 'CSS'],
+      details: 'Penjelasan lengkap tentang tujuan, fitur, dan hasil project.',
+      coverImage: '/assets/projects/web/ndyolio/ndyolio.png', // Simpan gambar di folder public/images/
+      demoUrl: 'https://contoh-demo.com',
+      repoUrl: 'https://github.com/ndyarrr/ndyolio-editorial',
+    },
   ],
 
   contact: {

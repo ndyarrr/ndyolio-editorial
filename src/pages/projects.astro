@@ -122,14 +122,21 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
                     {[cat, proj.date].filter(Boolean).join(' · ')}
                   </span>
                 </div>
+                {proj.description && (
+                  <p class="archive-desc">{proj.description}</p>
+                )}
               </article>
             );
           })}
         </div>
 
-        <p class="archive-no-match" id="archive-no-match" hidden>
-          No projects match your search.
-        </p>
+        <div class="archive-no-match" id="archive-no-match" hidden>
+          <p class="archive-no-match-title">Projects not found</p>
+          <p class="archive-no-match-sub">Try another keyword or switch back to all categories.</p>
+          <button type="button" class="archive-reset-btn" id="archive-reset-btn">
+            Reset filter
+          </button>
+        </div>
 
         {projects.length > 5 && (
           <div class="archive-more-wrap">
@@ -348,6 +355,10 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
     gap: 0.65rem;
   }
 
+  .archive-card[hidden] {
+    display: none;
+  }
+
   .archive-card.span-wide {
     grid-column: span 4;
   }
@@ -414,10 +425,61 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
     white-space: nowrap;
   }
 
+  .archive-desc {
+    margin: -0.25rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .archive-no-match {
     margin: 2rem 0 0;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
+    border: 2px solid var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.55rem;
+  }
+
+  .archive-no-match[hidden] {
+    display: none;
+  }
+
+  .archive-no-match-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .archive-no-match-sub {
+    margin: 0;
+    font-size: 0.98rem;
     color: var(--text-muted);
-    font-size: 1.05rem;
+    max-width: 42ch;
+  }
+
+  .archive-reset-btn {
+    margin-top: 0.65rem;
+    min-height: 44px;
+    padding: 0 1.4rem;
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: background-color var(--t-fast) ease;
+  }
+
+  .archive-reset-btn:hover {
+    background: var(--accent-hover);
   }
 
   .archive-more-wrap {
@@ -628,6 +690,7 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
     const countEl = document.getElementById('archive-count');
     const noMatchEl = document.getElementById('archive-no-match');
     const loadMoreBtn = document.getElementById('archive-load-more');
+    const resetBtn = document.getElementById('archive-reset-btn');
     const dialog = document.getElementById('archive-dialog');
     const closeBtn = document.getElementById('close-archive-dialog');
 
@@ -650,10 +713,23 @@ const formatIndex = (i: number) => String(i + 1).padStart(2, '0');
         }
       });
 
-      if (countEl) countEl.textContent = `${matched} project`;
+      if (countEl) countEl.textContent = `${matched} ${matched === 1 ? 'project' : 'projects'}`;
       if (noMatchEl) noMatchEl.hidden = matched > 0;
       if (loadMoreBtn) loadMoreBtn.hidden = matched <= visibleLimit;
     };
+
+    resetBtn?.addEventListener('click', () => {
+      currentFilter = 'all';
+      currentQuery = '';
+      visibleLimit = 5;
+      if (searchInput) searchInput.value = '';
+      filterBtns.forEach((b) => {
+        const active = b.getAttribute('data-filter') === 'all';
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      applyFilter();
+    });
 
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
