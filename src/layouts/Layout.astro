@@ -38,6 +38,31 @@ const {
         } catch {}
       })();
     </script>
+    <style is:inline>
+      html[data-intro-pending='true'] #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: block;
+        overflow: hidden;
+        background: transparent;
+      }
+    </style>
+    <script is:inline>
+      (() => {
+        const path = window.location.pathname.replace(/\/+$/, '') || '/';
+        const isHome = path === '/' || path === '/index.html';
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!isHome || reducedMotion) return;
+        try {
+          if (localStorage.getItem('ndyolio-intro-seen') !== 'true') {
+            document.documentElement.dataset.introPending = 'true';
+          }
+        } catch {
+          document.documentElement.dataset.introPending = 'true';
+        }
+      })();
+    </script>
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>

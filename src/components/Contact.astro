@@ -14,7 +14,7 @@ const { socials, topics } = contact;
 
     <div class="contact-grid">
       <div class="contact-socials" data-reveal>
-        {socials.map((item) =>
+        {socials.filter((item) => item.url).map((item) =>
           item.url ? (
             <a href={item.url} target="_blank" rel="noopener noreferrer" class="social-card social-link">
               <span class="social-icon" aria-hidden="true">
@@ -170,7 +170,9 @@ const { socials, topics } = contact;
   .contact-inner {
     display: flex;
     flex-direction: column;
-    gap: clamp(2rem, 4vw, 3.5rem);
+    gap: clamp(3rem, 4vw, 5rem);
+    width: min(100%, 1734px);
+    margin-inline: auto;
   }
 
   .contact-head {
@@ -182,14 +184,24 @@ const { socials, topics } = contact;
 
   .contact-title {
     margin: 0;
-    font-size: clamp(2.6rem, 6.4vw, 6.25rem);
+    position: relative;
+    width: fit-content;
+    font-size: clamp(2.6rem, 6.4vw, 7.5rem);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.025em;
     color: var(--text);
-    border-bottom: clamp(6px, 0.75vw, 12px) solid var(--text);
-    padding-bottom: 0.14em;
+    padding-bottom: 0;
     text-transform: uppercase;
+  }
+
+  .contact-title::after {
+    content: '';
+    display: block;
+    width: clamp(5rem, 8.4vw, 10.5rem);
+    height: clamp(6px, 0.55vw, 11px);
+    margin-top: clamp(0.9rem, 1.5vw, 1.9rem);
+    background: currentColor;
   }
 
   .contact-subtitle {
@@ -202,8 +214,8 @@ const { socials, topics } = contact;
 
   .contact-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: clamp(2.5rem, 5vw, 5.5rem);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.12fr);
+    gap: clamp(2.5rem, 6.65vw, 8.3rem);
     align-items: start;
   }
 
@@ -226,15 +238,16 @@ const { socials, topics } = contact;
     min-height: 82px;
     padding: clamp(1.1rem, 1.8vw, 1.5rem) clamp(1.25rem, 2.2vw, 2rem);
     border: 0;
-    background: var(--accent);
-    color: var(--on-accent);
+    border: 1px solid var(--text);
+    background: transparent;
+    color: var(--text);
     font-family: inherit;
     text-align: left;
-    transition: background-color var(--t-fast) ease, transform var(--t-fast) ease;
+    transition: background-color var(--t-fast) ease, color var(--t-fast) ease, transform var(--t-fast) ease;
   }
 
   .social-card:hover {
-    background: var(--accent-hover);
+    background: var(--surface-subtle);
     transform: translateX(4px);
   }
 
@@ -303,10 +316,10 @@ const { socials, topics } = contact;
   .topic-pill {
     min-height: 44px;
     padding: 0.6rem 1.45rem;
-    border: 2px solid transparent;
-    border-radius: var(--radius-pill);
-    background: var(--field);
-    color: var(--field-text);
+    border: 1px solid var(--text);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
     font-family: inherit;
     font-size: 0.98rem;
     font-weight: 500;
@@ -314,7 +327,7 @@ const { socials, topics } = contact;
   }
 
   .topic-pill:hover {
-    border-color: var(--text);
+    background: var(--surface-subtle);
   }
 
   .topic-pill.is-selected {
@@ -339,7 +352,7 @@ const { socials, topics } = contact;
     width: 100%;
     padding: 0.55rem 0;
     border: 0;
-    border-bottom: 6px solid var(--text);
+    border-bottom: 1px solid var(--text);
     background: transparent;
     color: var(--text);
     font-family: inherit;
@@ -376,10 +389,10 @@ const { socials, topics } = contact;
 
   .submit-btn {
     width: 100%;
-    min-height: 58px;
+    min-height: 78px;
     padding: 1rem 2rem;
     border: 0;
-    border-radius: var(--radius-btn);
+    border-radius: 0;
     background: var(--accent);
     color: var(--on-accent);
     font-family: inherit;
@@ -467,7 +480,13 @@ const { socials, topics } = contact;
 
     .contact-title {
       font-size: clamp(2rem, 10vw, 3.2rem);
-      border-bottom-width: 5px;
+      padding-bottom: 0;
+    }
+
+    .contact-title::after {
+      width: 4.5rem;
+      height: 5px;
+      margin-top: 0.75rem;
     }
 
     .contact-subtitle {
@@ -483,11 +502,6 @@ const { socials, topics } = contact;
       flex-direction: row;
       flex-wrap: wrap;
       gap: 0.75rem;
-    }
-
-    /* Hide unlinked social placeholders on mobile */
-    .social-card:not(.social-link) {
-      display: none;
     }
 
     .social-card.social-link {
@@ -545,13 +559,13 @@ const { socials, topics } = contact;
 
     .field input,
     .field textarea {
-      border-bottom-width: 4px;
+      border-bottom-width: 1px;
       font-size: 1rem;
     }
 
     .submit-btn {
-      min-height: 52px;
-      border-radius: 14px;
+      min-height: 54px;
+      border-radius: 0;
     }
 
     .site-footer {

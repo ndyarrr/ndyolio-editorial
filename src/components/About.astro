@@ -10,8 +10,12 @@ const { profile } = siteConfig;
     </div>
 
     <div class="about-mid" data-reveal>
-      <div class="about-photo-placeholder" data-parallax-speed="-40" role="img" aria-label="Image doesn't upload">
-        <span class="placeholder-tag">Image doesn't upload</span>
+      <div class="about-photo-placeholder" class:has-image={profile.aboutPhoto.src} data-parallax-speed="-40">
+        {profile.aboutPhoto.src ? (
+          <img class="about-photo" src={profile.aboutPhoto.src} alt={profile.aboutPhoto.alt} />
+        ) : (
+          <span class="placeholder-tag">{profile.aboutPhoto.placeholderLabel}</span>
+        )}
       </div>
 
       <div class="about-meta-list">
@@ -34,8 +38,12 @@ const { profile } = siteConfig;
         <p class="about-body">{profile.aboutBio}</p>
       </div>
 
-      <div class="about-accent-block" data-parallax-speed="-48" role="img" aria-label="Image doesn't upload">
-        <span class="accent-caption">Image doesn't upload</span>
+      <div class="about-accent-block" class:has-image={profile.aboutAccentPhoto.src} data-parallax-speed="-48">
+        {profile.aboutAccentPhoto.src ? (
+          <img class="about-accent-photo" src={profile.aboutAccentPhoto.src} alt={profile.aboutAccentPhoto.alt} />
+        ) : (
+          <span class="accent-caption">{profile.aboutAccentPhoto.placeholderLabel}</span>
+        )}
       </div>
     </div>
   </div>
@@ -94,6 +102,15 @@ const { profile } = siteConfig;
     place-items: end start;
     padding: 1.25rem;
     position: relative;
+    overflow: hidden;
+  }
+
+  .about-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
   .placeholder-tag {
@@ -174,7 +191,17 @@ const { profile } = siteConfig;
     display: grid;
     place-items: end start;
     padding: 1.35rem;
+    position: relative;
+    overflow: hidden;
     transition: transform var(--t-med) var(--ease-out);
+  }
+
+  .about-accent-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .about-accent-block:hover {
@@ -215,9 +242,9 @@ const { profile } = siteConfig;
       gap: 1rem;
     }
 
-    /* Hide empty image placeholders on mobile */
-    .about-photo-placeholder,
-    .about-accent-block {
+    /* Hide the empty photo placeholder on mobile; show a configured photo. */
+    .about-photo-placeholder:not(.has-image),
+    .about-accent-block:not(.has-image) {
       display: none;
     }
 
