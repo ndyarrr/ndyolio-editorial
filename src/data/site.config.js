@@ -170,7 +170,7 @@ export const siteConfig = {
   contact: {
     heading: "LET'S CONNECT!!",
     subtitle: 'Find me on the following platforms to collaborate or simply say hello.',
-    email: '', // Isi email asli Anda, contoh: 'fandy@domain.com'
+    email: 'itzfanzzzzz@gmail.com', // Isi email asli Anda, contoh: 'fandy@domain.com'
     topics: ['Project', 'Collaboration', 'Say Hello'],
     socials: [
       {
