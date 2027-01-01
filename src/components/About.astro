@@ -1,6 +1,9 @@
 ---
 import { siteConfig } from '../data/site.config.js';
 const { profile } = siteConfig;
+const sentenceBreak = profile.aboutBio.indexOf('. ');
+const aboutBioFirstSentence = sentenceBreak >= 0 ? profile.aboutBio.slice(0, sentenceBreak + 1) : profile.aboutBio;
+const aboutBioRemainder = sentenceBreak >= 0 ? profile.aboutBio.slice(sentenceBreak + 2) : '';
 ---
 
 <section class="about" id="about" aria-labelledby="about-heading">
@@ -9,33 +12,28 @@ const { profile } = siteConfig;
       <h2 id="about-heading" class="about-vertical" data-parallax-speed="-78">ABOUT</h2>
     </div>
 
-    <div class="about-mid" data-reveal>
-      <div class="about-photo-placeholder" class:has-image={profile.aboutPhoto.src} data-parallax-speed="-40">
-        {profile.aboutPhoto.src ? (
-          <img class="about-photo" src={profile.aboutPhoto.src} alt={profile.aboutPhoto.alt} />
-        ) : (
-          <span class="placeholder-tag">{profile.aboutPhoto.placeholderLabel}</span>
-        )}
-      </div>
-
-      <div class="about-meta-list">
-        <div class="about-meta-item">
-          <h3 class="about-meta-label">Based in</h3>
-          <p class="about-meta-value">{profile.location}</p>
-        </div>
-
-        <div class="about-meta-item">
-          <h3 class="about-meta-label">What I do</h3>
-          <p class="about-meta-value">{profile.role}</p>
-        </div>
-      </div>
-    </div>
-
     <div class="about-right" data-reveal>
       <div class="about-copy">
         <p class="about-greeting">{profile.aboutGreeting}</p>
-        <p class="about-lead">{profile.aboutLead}</p>
-        <p class="about-body">{profile.aboutBio}</p>
+        <div class="about-mobile-flow">
+          <div class="about-photo-placeholder" class:has-image={profile.aboutPhoto.src} data-parallax-speed="-40">
+            {profile.aboutPhoto.src ? (
+              <img class="about-photo" src={profile.aboutPhoto.src} alt={profile.aboutPhoto.alt} />
+            ) : (
+              <span class="placeholder-tag">{profile.aboutPhoto.placeholderLabel}</span>
+            )}
+          </div>
+          <p class="about-lead">{profile.aboutLead}</p>
+        </div>
+        <div class="about-body">
+          <span class="about-bio-first">{aboutBioFirstSentence}</span>
+          <div class="about-accent-mobile" class:has-image={profile.aboutAccentPhoto.src} aria-hidden="true">
+            {profile.aboutAccentPhoto.src && (
+              <img class="about-accent-photo" src={profile.aboutAccentPhoto.src} alt="" />
+            )}
+          </div>
+          {aboutBioRemainder && <span class="about-bio-rest"> {aboutBioRemainder}</span>}
+        </div>
       </div>
 
       <div class="about-accent-block" class:has-image={profile.aboutAccentPhoto.src} data-parallax-speed="-48">
@@ -44,6 +42,19 @@ const { profile } = siteConfig;
         ) : (
           <span class="accent-caption">{profile.aboutAccentPhoto.placeholderLabel}</span>
         )}
+      </div>
+    </div>
+
+    <div class="about-mid" data-reveal>
+      <div class="about-meta-list">
+        <div class="about-meta-item">
+          <h3 class="about-meta-label">Based in</h3>
+          <p class="about-meta-value">{profile.location}</p>
+        </div>
+        <div class="about-meta-item">
+          <h3 class="about-meta-label">What I do</h3>
+          <p class="about-meta-value">{profile.role}</p>
+        </div>
       </div>
     </div>
   </div>
@@ -59,12 +70,36 @@ const { profile } = siteConfig;
   }
 
   .about-grid {
+    --about-gap: clamp(1.5rem, 3.2vw, 3.5rem);
+    --about-pad: var(--space-4);
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 3.8fr) minmax(0, 5.4fr);
-    gap: clamp(1.5rem, 3.2vw, 3.5rem);
+    gap: var(--about-gap);
     align-items: stretch;
     min-height: clamp(620px, 82svh, 920px);
-    padding-inline: var(--space-4);
+    padding-inline: var(--about-pad);
+    position: relative;
+  }
+
+  /* Desktop keeps the original three-column editorial composition. */
+  .about-right {
+    grid-column: 3;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 3vw, 2.75rem);
+    min-width: 0;
+    position: relative;
+  }
+
+  .about-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .about-mobile-flow {
+    display: contents;
   }
 
   .about-rail {
@@ -88,20 +123,32 @@ const { profile } = siteConfig;
   }
 
   .about-mid {
+    grid-column: 2;
+    grid-row: 1;
     display: flex;
     flex-direction: column;
     gap: clamp(1.5rem, 2.6vw, 2.5rem);
   }
 
-  .about-photo-placeholder {
+  .about-mid::before {
+    content: '';
+    display: block;
     width: 100%;
+    aspect-ratio: 12 / 11;
+    flex: none;
+  }
+
+  .about-photo-placeholder {
+    position: absolute;
+    top: 0;
+    right: calc(100% + var(--about-gap));
+    width: 70.37037%;
     aspect-ratio: 12 / 11;
     background: var(--panel);
     color: var(--on-panel);
     display: grid;
     place-items: end start;
     padding: 1.25rem;
-    position: relative;
     overflow: hidden;
   }
 
@@ -146,18 +193,6 @@ const { profile } = siteConfig;
     color: var(--text-muted);
   }
 
-  .about-right {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.75rem, 3vw, 2.75rem);
-  }
-
-  .about-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-  }
-
   .about-greeting {
     margin: 0;
     font-size: clamp(1.9rem, 3.1vw, 3.25rem);
@@ -196,6 +231,10 @@ const { profile } = siteConfig;
     transition: transform var(--t-med) var(--ease-out);
   }
 
+  .about-accent-mobile {
+    display: none;
+  }
+
   .about-accent-photo {
     position: absolute;
     inset: 0;
@@ -214,21 +253,22 @@ const { profile } = siteConfig;
     opacity: 0.9;
   }
 
-  @media (max-width: 899px) {
+  @media (max-width: 768px) {
     .about {
-      padding-top: 4rem;
+      padding-top: 3rem;
       padding-bottom: 0;
     }
 
     .about-grid {
-      grid-template-columns: 1fr;
-      min-height: auto;
-      gap: 1.35rem;
+      display: block;
+      min-height: 0;
       padding-inline: 1.15rem;
     }
 
     .about-rail {
-      justify-content: flex-start;
+      display: block;
+      overflow: visible;
+      margin-bottom: clamp(2.2rem, 7vw, 3.5rem);
     }
 
     .about-vertical {
@@ -238,14 +278,110 @@ const { profile } = siteConfig;
       font-size: clamp(2.4rem, 11vw, 3.6rem);
     }
 
-    .about-mid {
-      gap: 1rem;
+    .about-right {
+      display: block;
+      padding-bottom: 0;
     }
 
-    /* Hide the empty photo placeholder on mobile; show a configured photo. */
-    .about-photo-placeholder:not(.has-image),
-    .about-accent-block:not(.has-image) {
+    .about-mobile-flow {
+      display: block;
+    }
+
+    .about-mid::before {
       display: none;
+    }
+
+    .about-greeting,
+    .about-photo-placeholder,
+    .about-lead,
+    .about-mid,
+    .about-body {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    .about-copy {
+      display: block;
+    }
+
+    .about-greeting {
+      margin: 0 0 clamp(1.15rem, 4vw, 2rem);
+      font-size: clamp(1.75rem, 7vw, 2.8rem);
+      line-height: 1.14;
+    }
+
+    .about-mobile-flow {
+      display: flow-root;
+      margin-bottom: 1rem;
+    }
+
+    .about-photo-placeholder {
+      position: relative;
+      inset: auto;
+      float: left;
+      width: 44%;
+      aspect-ratio: 3 / 4;
+      margin: 0 16px 12px 0;
+      padding: 0;
+      display: block;
+      background: var(--panel);
+    }
+
+    .about-photo-placeholder:not(.has-image) {
+      background: var(--panel);
+    }
+
+    .about-photo {
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .placeholder-tag {
+      display: none;
+    }
+
+    .about-lead {
+      display: block;
+      margin: 0;
+      font-size: clamp(1rem, 4.35vw, 1.55rem);
+      line-height: 1.38;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    .about-body {
+      display: block;
+      clear: left;
+      margin: 0;
+      padding: 0;
+      max-width: none;
+      font-size: clamp(1rem, 4.3vw, 1.55rem);
+      line-height: 1.62;
+      text-align: left;
+    }
+
+    .about-bio-first {
+      display: block;
+    }
+
+    .about-accent-block {
+      display: none;
+    }
+
+    .about-accent-mobile {
+      display: block;
+      position: relative;
+      float: right;
+      width: 42%;
+      aspect-ratio: 1;
+      margin: 0.45em 0 0.55em 14px;
+      padding: 0;
+      background: var(--accent);
+      overflow: hidden;
+    }
+
+    .about-accent-mobile .about-accent-photo {
+      object-fit: cover;
     }
 
     .about-meta-list {
@@ -253,8 +389,15 @@ const { profile } = siteConfig;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
       padding-block: 0.85rem;
+      margin-top: 1.5rem;
+      clear: both;
       border-top: 1px solid var(--border-subtle);
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 0;
+    }
+
+    .about-mid {
+      display: block;
+      margin-top: 0;
     }
 
     .about-meta-label {
@@ -262,25 +405,23 @@ const { profile } = siteConfig;
     }
 
     .about-meta-value {
-      font-size: 0.88rem;
-      line-height: 1.4;
+      font-size: clamp(0.88rem, 3.5vw, 1.15rem);
+      line-height: 1.45;
     }
 
-    .about-right {
-      gap: 1.25rem;
-    }
+    @media (max-width: 360px) {
+      .about-photo-placeholder {
+        width: 38%;
+        margin-right: 12px;
+      }
 
-    .about-greeting {
-      font-size: clamp(1.6rem, 7vw, 2.2rem);
-    }
+      .about-lead {
+        font-size: 1rem;
+      }
 
-    .about-lead {
-      font-size: clamp(1.05rem, 4.4vw, 1.35rem);
-    }
-
-    .about-body {
-      font-size: 0.96rem;
-      line-height: 1.55;
+      .about-meta-list {
+        gap: 0.7rem;
+      }
     }
   }
 </style>
